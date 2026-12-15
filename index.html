@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>อู่ช่างเบิ้ม — ระบบบริหารจัดการอู่ซ่อมรถ</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --black-950:#09090b;
+      --black-900:#121215;
+      --black-850:#16161a;
+      --black-800:#1c1c20;
+      --black-750:#222227;
+      --black-700:#2a2a30;
+      --line:#27272b;
+      --line-soft:#1f1f24;
+      --red-800:#5a0a16;
+      --red-700:#880e22;
+      --red-600:#c81632;
+      --red-500:#e11d3c;
+      --red-glow:#ff3b52;
+      --white:#f4f2ef;
+      --gray-300:#c9c7c4;
+      --gray-400:#9b9894;
+      --gray-500:#6e6c69;
+      --font-display:'Kanit', sans-serif;
+      --font-body:'Sarabun', sans-serif;
+      --font-mono:'JetBrains Mono', monospace;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      background:var(--black-950);
+      color:var(--white);
+      font-family:var(--font-body);
+      min-height:100vh;
+      margin:0;
+      -webkit-font-smoothing:antialiased;
+    }
+    h1,h2,h3,h4,h5,h6,.brand-title,.btn,.nav-tab,.sub-pill{ font-family:var(--font-display); }
+    .font-monospace{ font-family:var(--font-mono) !important; }
+
+    @keyframes fadeUp {
+      from { opacity:0; transform:translateY(8px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+    .fade-up{ animation:fadeUp .28s ease-out both; }
+
+    /* ===== แถบ Demo Banner ด้านบนสุด ===== */
+    .demo-strip{
+      background:linear-gradient(90deg, #16070a, #111114, #16070a);
+      border-bottom:1px solid #2e1116;
+      color:var(--gray-400);
+      font-size:.74rem;
+      padding:4px 12px;
+      text-align:center;
+      letter-spacing:.2px;
+    }
+    .demo-strip b{ color:var(--red-glow); font-weight:600; }
+
+    /* ===== Top Navigation Bar ===== */
+    .top-nav{
+      background:var(--black-900);
+      border-bottom:1px solid var(--line);
+      position:sticky;
+      top:0;
+      z-index:1020;
+    }
+    .top-nav-inner{
+      max-width:1280px;
+      margin:0 auto;
+      padding:0 1.25rem;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      min-height:56px;
+      gap:.75rem;
+    }
+    .brand-title{
+      color:var(--white);
+      font-weight:700;
+      font-size:1.12rem;
+      text-decoration:none;
+      letter-spacing:.2px;
+      margin-right:1.25rem;
+      white-space:nowrap;
+      cursor:pointer;
+    }
+    .brand-title:hover{ color:var(--white); }
+
+    .main-tabs{
+      display:flex;
+      align-items:stretch;
+      gap:.15rem;
+      margin-right:auto;
+      overflow-x:auto;
+      scrollbar-width:none;
+    }
+    .main-tabs::-webkit-scrollbar{ display:none; }
+
+    .nav-tab{
+      background:transparent;
+      border:none;
+      border-bottom:2px solid transparent;
+      color:var(--gray-400);
+      display:inline-flex;
+      align-items:center;
+      gap:.48rem;
+      padding:.95rem .9rem;
+      font-size:.9rem;
+      font-weight:500;
+      cursor:pointer;
+      white-space:nowrap;
+      transition:color .15s ease, border-color .15s ease;
+    }
+    .nav-tab svg{
+      width:17px; height:17px;
+      stroke:currentColor; fill:none;
+      stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round;
+      flex-shrink:0;
+    }
+    .nav-tab:hover{ color:var(--white); }
+    .nav-tab.active{
+      color:var(--white);
+      font-weight:600;
+      border-bottom-color:var(--red-600);
+    }
+
+    .nav-right{
+      display:flex;
+      align-items:center;
+      gap:.85rem;
+      flex-shrink:0;
+    }
+    .user-chip{
+      background:var(--black-850);
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:.36rem .78rem;
+      color:var(--white);
+      display:inline-flex;
+      align-items:center;
+      gap:.48rem;
+      font-size:.85rem;
+      cursor:pointer;
+      transition:border-color .15s, background .15s;
+    }
+    .user-chip:hover{ border-color:#3f3f46; background:var(--black-800); }
+    .user-chip svg{ width:15px; height:15px; stroke:var(--gray-400); fill:none; stroke-width:1.75; }
+    .user-chip .role-sub{ color:var(--gray-500); font-size:.76rem; }
+    .btn-logout{
+      background:transparent; border:none; color:var(--gray-400);
+      font-size:.85rem; cursor:pointer; padding:.3rem .35rem; white-space:nowrap;
+    }
+    .btn-logout:hover{ color:var(--white); }
+
+    /* ===== แถบเมนูย่อย (Sub-navigation Pills) ===== */
+    .main-container{
+      max-width:1280px;
+      margin:0 auto;
+      padding:1.25rem 1.25rem 4rem;
+    }
+    .sub-pills{
+      display:flex;
+      align-items:center;
+      gap:.55rem;
+      flex-wrap:wrap;
+      margin-bottom:1.45rem;
+    }
+    .sub-pill{
+      background:var(--black-800);
+      border:1px solid transparent;
+      color:var(--gray-300);
+      border-radius:999px;
+      padding:.4rem 1.15rem;
+      font-size:.84rem;
+      font-weight:500;
+      cursor:pointer;
+      transition:all .15s ease;
+    }
+    .sub-pill:hover{ color:var(--white); background:var(--black-750); }
+    .sub-pill.active{
+      background:var(--white);
+      color:var(--black-950);
+      font-weight:700;
+      box-shadow:0 2px 10px rgba(255,255,255,.1);
+    }
+
+    /* ===== Page Header & Cards ===== */
+    .page-title{
+      font-size:1.32rem;
+      font-weight:700;
+      color:var(--white);
+      margin-bottom:1rem;
+      display:flex;
+      align-items:center;
+      gap:.5rem;
+      letter-spacing:.1px;
+    }
+    .garage-card{
+      background:var(--black-900);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:1.15rem 1.25rem;
+      margin-bottom:1.25rem;
+    }
+    .form-label-sm{
+      color:var(--gray-300);
+      font-size:.8rem;
+      margin-bottom:.32rem;
+      display:block;
+    }
+    .form-control, .form-select{
+      background:var(--black-850) !important;
+      border:1px solid var(--line) !important;
+      color:var(--white) !important;
+      border-radius:8px;
+      font-size:.86rem;
+      padding:.42rem .75rem;
+    }
+    .form-control:focus, .form-select:focus{
+      border-color:var(--red-600) !important;
+      box-shadow:0 0 0 .18rem rgba(200,22,50,.22) !important;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="month"]::-webkit-calendar-picker-indicator{
+      filter:invert(0.75);
+      cursor:pointer;
+    }
+
+    .btn-garage-red{
+      background:var(--red-600);
+      border:1px solid var(--red-500);
+      color:var(--white);
+      font-weight:600;
+      border-radius:8px;
+      padding:.42rem .95rem;
+      font-size:.85rem;
+      cursor:pointer;
+      transition:all .15s;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:.35rem;
+    }
+    .btn-garage-red:hover{ background:var(--red-500); color:var(--white); box-shadow:0 3px 14px rgba(225,29,60,.35); }
+    .btn-garage-ghost{
+      background:var(--black-800);
+      border:1px solid var(--line);
+      color:var(--gray-300);
+      border-radius:8px;
+      padding:.42rem .95rem;
+      font-size:.85rem;
+      cursor:pointer;
+      transition:all .15s;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:.35rem;
+    }
+    .btn-garage-ghost:hover{ border-color:#44444c; color:var(--white); background:var(--black-750); }
+
+    /* ===== KPI 4 ช่อง ===== */
+    .kpi-grid{
+      display:grid;
+      grid-template-columns:repeat(4, 1fr);
+      gap:1rem;
+      margin-bottom:1.25rem;
+    }
+    @media (max-width:992px){ .kpi-grid{ grid-template-columns:repeat(2, 1fr); } }
+    @media (max-width:576px){ .kpi-grid{ grid-template-columns:1fr; } }
+
+    .kpi-box{
+      background:var(--black-900);
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:1.35rem 1rem;
+      text-align:center;
+      transition:transform .15s ease, border-color .15s ease;
+    }
+    .kpi-box:hover{ transform:translateY(-2px); }
+    .kpi-box.border-red{ border-color:var(--red-700); }
+    .kpi-box.glow-red{
+      background:linear-gradient(135deg, #4f0916 0%, #1c1114 60%, #121215 100%);
+      border-color:var(--red-600);
+    }
+    .kpi-box .kpi-title{ color:var(--gray-400); font-size:.82rem; margin-bottom:.5rem; }
+    .kpi-box .kpi-num{
+      font-family:var(--font-mono);
+      font-size:1.72rem;
+      font-weight:700;
+      color:var(--white);
+      line-height:1.2;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:.45rem;
+    }
+    .kpi-box.glow-red .kpi-num{ color:var(--red-glow); }
+
+    /* ===== ตารางหัวตัวอักษรแดงเส้นใต้แดง ===== */
+    .garage-table{ width:100%; border-collapse:collapse; font-size:.86rem; }
+    .garage-table thead th{
+      color:var(--red-500);
+      font-family:var(--font-display);
+      font-weight:600;
+      font-size:.8rem;
+      padding:.68rem .75rem;
+      border-bottom:1px solid var(--red-700);
+      white-space:nowrap;
+    }
+    .garage-table tbody td{
+      padding:.72rem .75rem;
+      border-bottom:1px solid var(--line-soft);
+      color:var(--white);
+      vertical-align:middle;
+    }
+    .garage-table tbody tr:hover{ background:rgba(255,255,255,.02); }
+    .garage-table tfoot td{
+      padding:.75rem;
+      font-weight:700;
+      border-top:1px solid var(--red-700);
+      background:rgba(200,22,50,.07);
+    }
+
+    /* ===== Badges, Plates, Photo Gallery & Timeline ===== */
+    .plate-tag{
+      display:inline-block;
+      font-family:var(--font-mono);
+      font-weight:700;
+      background:var(--black-800);
+      border:1px solid var(--red-700);
+      color:var(--white);
+      padding:.18rem .62rem;
+      border-radius:6px;
+      font-size:.82rem;
+      letter-spacing:.3px;
+    }
+    .pill-status{
+      display:inline-block;
+      padding:.2rem .65rem;
+      border-radius:999px;
+      font-size:.73rem;
+      font-weight:600;
+      border:1px solid transparent;
+      white-space:nowrap;
+    }
+    .st-red{ background:rgba(225,29,60,.16); color:var(--red-glow); border-color:var(--red-700); }
+    .st-amber{ background:rgba(232,182,74,.14); color:#e8b64a; border-color:#7c6122; }
+    .st-green{ background:rgba(60,180,100,.15); color:#5fd58a; border-color:#286840; }
+    .st-blue{ background:rgba(74,163,232,.15); color:#6dc0ff; border-color:#265b85; }
+    .st-gray{ background:rgba(150,150,160,.14); color:#a3a09c; border-color:#45454d; }
+
+    .progress-track{ height:7px; background:var(--black-800); border-radius:999px; overflow:hidden; border:1px solid var(--line); }
+    .progress-fill{ height:100%; background:linear-gradient(90deg, var(--red-700), var(--red-glow)); transition:width .3s ease; }
+
+    .veh-banner{
+      width:100%; height:170px; border-radius:10px; overflow:hidden;
+      background:var(--black-850); border:1px solid var(--line);
+      position:relative; margin-bottom:.85rem;
+    }
+    .veh-banner img{ width:100%; height:100%; object-fit:cover; }
+    .veh-photo-strip{ display:flex; gap:8px; flex-wrap:wrap; margin-top:.6rem; }
+    .veh-thumb{
+      width:74px; height:56px; border-radius:7px; overflow:hidden;
+      border:1px solid var(--line); cursor:pointer; position:relative;
+    }
+    .veh-thumb:hover{ border-color:var(--red-500); transform:scale(1.04); transition:all .15s; }
+    .veh-thumb img{ width:100%; height:100%; object-fit:cover; }
+
+    .timeline{ position:relative; padding-left:22px; }
+    .timeline::before{ content:""; position:absolute; left:6px; top:4px; bottom:4px; width:2px; background:var(--red-700); }
+    .tl-item{ position:relative; padding-bottom:.95rem; }
+    .tl-dot{ position:absolute; left:-22px; top:4px; width:13px; height:13px; border-radius:50%; background:var(--black-900); border:2.5px solid var(--red-500); }
+
+    /* ===== หน้า Login ===== */
+    .login-wrap{
+      min-height:calc(100vh - 28px);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:1.5rem;
+    }
+    .login-card{
+      width:100%;
+      max-width:460px;
+      background:radial-gradient(circle at 50% -15%, #1d1417, var(--black-900) 65%);
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:2rem 1.75rem;
+      box-shadow:0 24px 60px rgba(0,0,0,.75);
+    }
+    .login-switcher{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      background:var(--black-800);
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:4px;
+      margin-bottom:1.25rem;
+    }
+    .login-sw-btn{
+      background:transparent; border:none; color:var(--gray-400);
+      padding:.48rem; border-radius:7px; font-size:.86rem; font-weight:500; cursor:pointer;
+      transition:all .15s;
+    }
+    .login-sw-btn.active{ background:var(--red-600); color:var(--white); font-weight:600; }
+
+    .modal-content{ background:var(--black-900); border:1px solid var(--red-700); color:var(--white); border-radius:12px; }
+    .btn-close{ filter:invert(1); }
+    .hidden{ display:none !important; }
+  </style>
+</head>
+<body>
+
+<div class="demo-strip">
+  <b>GITHUB INTERACTIVE DEMO</b> · ระบบบริหารจัดการอู่ช่างเบิ้ม (จำลองการอัปโหลดรูปรถลูกค้า, ระบบเงินเดือนล็อกสลิป และ Audit Log เรียลไทม์)
+</div>
+
+<!-- ==================== 1. หน้าเข้าสู่ระบบ / ลูกค้าเช็คสถานะรถ ==================== -->
+<div id="view-login" class="login-wrap">
+  <div class="login-card fade-up">
+    <div class="text-center mb-3">
+      <h3 class="fw-bold mb-1" style="letter-spacing:.3px">อู่ช่าง<span style="color:var(--red-500)">เบิ้ม</span></h3>
+      <p style="color:var(--gray-400); font-size:.85rem;" class="mb-0">ระบบติดตามสถานะงานซ่อม อะไหล่ การเงิน และเงินเดือน</p>
+    </div>
+
+    <div class="login-switcher">
+      <button class="login-sw-btn active" id="sw-staff" onclick="switchLoginMode('staff')">🔐 สำหรับพนักงาน</button>
+      <button class="login-sw-btn" id="sw-cust" onclick="switchLoginMode('cust')">🚗 สำหรับลูกค้า</button>
+    </div>
+
+    <!-- โหมดพนักงาน -->
+    <div id="panel-staff">
+      <div class="mb-2">
+        <label class="form-label-sm">ชื่อผู้ใช้ (Username)</label>
+        <input type="text" id="inUser" class="form-control" value="admin">
+      </div>
+      <div class="mb-3">
+        <label class="form-label-sm">รหัสผ่าน (Password)</label>
+        <input type="password" id="inPass" class="form-control" value="admin1234">
+      </div>
+      <button class="btn-garage-red w-100 py-2 mb-3" onclick="doLogin()">เข้าสู่ระบบ</button>
+
+      <div style="background:var(--black-850); border:1px solid var(--line); border-radius:10px; padding:.8rem;">
+        <div style="color:var(--gray-400); font-size:.78rem;" class="mb-2">คลิกเข้าสู่ระบบด่วนเพื่อทดสอบสิทธิ์แต่ละระดับ:</div>
+        <div class="d-flex gap-2">
+          <button class="btn-garage-red flex-fill py-1" style="font-size:.8rem" onclick="instantLogin('admin')">👑 ผู้ดูแลระบบ (Admin)</button>
+          <button class="btn-garage-ghost flex-fill py-1" style="font-size:.8rem" onclick="instantLogin('akkaradet')">🔧 พนักงานช่าง (Staff)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- โหมดลูกค้า -->
+    <div id="panel-cust" class="hidden">
+      <label class="form-label-sm">กรอกป้ายทะเบียนรถของคุณ</label>
+      <div class="d-flex gap-2 mb-2">
+        <input type="text" id="custPlate" class="form-control font-monospace" value="กข 1234" placeholder="เช่น กข 1234">
+        <button class="btn-garage-red text-nowrap" onclick="searchCustomerCar()">🔍 ค้นหา</button>
+      </div>
+      <div class="mb-3" style="font-size:.78rem; color:var(--gray-400);">
+        ทะเบียนตัวอย่าง:
+        <button class="btn-garage-ghost py-0 px-2 font-monospace" style="font-size:.75rem" onclick="fillPlate('กข 1234')">กข 1234</button>
+        <button class="btn-garage-ghost py-0 px-2 font-monospace" style="font-size:.75rem" onclick="fillPlate('กช 2135')">กช 2135</button>
+        <button class="btn-garage-ghost py-0 px-2 font-monospace" style="font-size:.75rem" onclick="fillPlate('8กท 9988')">8กท 9988</button>
+      </div>
+      <div id="custOutput"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 2. หน้าหลักระบบจัดการอู่ช่างเบิ้ม ==================== -->
+<div id="view-app" class="hidden">
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <a class="brand-title" onclick="goNav('money','reports')">อู่ช่างเบิ้ม</a>
+      <nav class="main-tabs" id="mainTabs"></nav>
+      <div class="nav-right">
+        <button class="user-chip" onclick="goNav('account','profile')" id="userChip"></button>
+        <button class="btn-logout" onclick="doLogout()">ออกจากระบบ</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div class="sub-pills" id="subPills"></div>
+    <div id="pageBody" class="fade-up"></div>
+  </main>
+</div>
+
+<!-- Modal ใบเสร็จ / QR พร้อมเพย์ -->
+<div class="modal fade" id="qrModal" tabindex="-1"><div class="modal-dialog modal-lg">
+  <div class="modal-content">
+    <div class="modal-header border-secondary py-2">
+      <h6 class="modal-title fw-bold">🧾 ใบเสร็จรับเงิน & QR พร้อมเพย์</h6>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body" id="qrModalBody"></div>
+  </div>
+</div></div>
+
+<!-- Modal อัปเดตความคืบหน้า & อัปโหลดรูปรถ -->
+<div class="modal fade" id="progressModal" tabindex="-1"><div class="modal-dialog modal-lg">
+  <div class="modal-content">
+    <div class="modal-header border-secondary py-2">
+      <h6 class="modal-title fw-bold" id="progModalTitle">📸 อัปเดตความคืบหน้า & ถ่ายรูปรถลูกค้า</h6>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body" id="progModalBody"></div>
+  </div>
+</div></div>
+
+<!-- Modal เพิ่มรายการซ่อมในใบงาน -->
+<div class="modal fade" id="itemModal" tabindex="-1"><div class="modal-dialog">
+  <div class="modal-content">
+    <div class="modal-header border-secondary py-2">
+      <h6 class="modal-title fw-bold" id="itemModalTitle">➕ เพิ่มรายการซ่อม / เบิกอะไหล่</h6>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body" id="itemModalBody"></div>
+  </div>
+</div></div>
+
+<!-- Modal จ่ายเงินเดือน & แนบสลิป -->
+<div class="modal fade" id="paySalaryModal" tabindex="-1"><div class="modal-dialog">
+  <div class="modal-content">
+    <div class="modal-header border-secondary py-2">
+      <h6 class="modal-title fw-bold" id="paySalaryTitle">💸 โอนเงินเดือนและแนบสลิป</h6>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body" id="paySalaryBody"></div>
+  </div>
+</div></div>
+
+<!-- Modal ดูสลิปเงินเดือน -->
+<div class="modal fade" id="slipModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered">
+  <div class="modal-content">
+    <div class="modal-header border-secondary py-2">
+      <h6 class="modal-title fw-bold">🖼️ หลักฐานสลิปโอนเงินเดือน (ล็อกถาวร)</h6>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body" id="slipModalBody"></div>
+  </div>
+</div></div>
+
+<!-- Modal ดูรูปภาพรถขนาดใหญ่ -->
+<div class="modal fade" id="photoViewModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered modal-lg">
+  <div class="modal-content text-center">
+    <div class="modal-header border-secondary py-2">
+      <h6 class="modal-title fw-bold" id="photoViewTitle">📷 รูปภาพรถในระบบ</h6>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <div class="modal-body" id="photoViewBody"></div>
+  </div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ==================== สร้างภาพตัวอย่างรถคุณภาพสูง (SVG Data URI) ====================
+function makeCarSvg(color, plate, label) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#19191f"/>
+        <stop offset="100%" stop-color="#0d0d10"/>
+      </linearGradient>
+    </defs>
+    <rect width="640" height="360" fill="url(#bg)"/>
+    <circle cx="320" cy="240" r="180" fill="${color}" opacity="0.12"/>
+    <rect x="80" y="255" width="480" height="6" rx="3" fill="#2b2b33"/>
+    <!-- ตัวถังรถ -->
+    <path d="M130 215 L165 150 Q180 135 210 135 L395 135 Q425 135 445 155 L495 185 Q515 195 515 215 L515 235 Q515 245 500 245 L135 245 Q120 245 120 230 Z" fill="${color}" stroke="#ffffff33" stroke-width="2"/>
+    <!-- กระจก -->
+    <path d="M182 152 L208 143 L300 143 L300 175 L168 175 Z" fill="#12141a"/>
+    <path d="M312 143 L392 143 L428 175 L312 175 Z" fill="#12141a"/>
+    <!-- ล้อ -->
+    <circle cx="205" cy="245" r="34" fill="#111" stroke="#444" stroke-width="5"/>
+    <circle cx="205" cy="245" r="16" fill="#777"/>
+    <circle cx="435" cy="245" r="34" fill="#111" stroke="#444" stroke-width="5"/>
+    <circle cx="435" cy="245" r="16" fill="#777"/>
+    <!-- ป้ายข้อมูลมุมภาพ -->
+    <rect x="24" y="22" width="145" height="34" rx="6" fill="#121215" stroke="#c81632"/>
+    <text x="96" y="44" fill="#f4f2ef" font-family="monospace" font-size="16" font-weight="bold" text-anchor="middle">${plate}</text>
+    <text x="616" y="336" fill="#9b9894" font-family="sans-serif" font-size="14" text-anchor="end">อู่ช่างเบิ้ม · ${label}</text>
+  </svg>`;
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+
+// ==================== ไอคอน SVG ชุดเดียวกับ nav_config.php ====================
+const ICONS = {
+  tool: '<svg viewBox="0 0 24 24"><path d="M7 10h3v-3l-3.5-3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8l3.5 3.5"/></svg>',
+  coin: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.8 9a2 2 0 0 0-1.8-1h-2a2 2 0 1 0 0 4h2a2 2 0 1 1 0 4h-2a2 2 0 0 1-1.8-1"/><path d="M12 6v2m0 8v2"/></svg>',
+  box: '<svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9l-8 4.5-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>',
+  users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.1a4 4 0 0 1 0 7.8M21 21v-2a4 4 0 0 0-3-3.9"/></svg>',
+  settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
+  user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M5.5 21v-2a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4v2"/></svg>'
+};
+
+// ==================== โครงสร้างเมนูเดียวกับ nav_config.php ====================
+const NAV_TREE = {
+  repair: {
+    label: 'งานซ่อม', icon: 'tool', roles: ['admin', 'staff'], tab: true,
+    items: [
+      { key: 'dashboard', label: 'งานวันนี้' },
+      { key: 'vehicles', label: 'ติดตามรถ' },
+      { key: 'repair_history', label: 'ประวัติการซ่อม' }
+    ]
+  },
+  money: {
+    label: 'การเงิน', icon: 'coin', roles: ['admin'], tab: true,
+    items: [
+      { key: 'reports', label: 'สรุปรายรับ' },
+      { key: 'history', label: 'บิลและการรับเงิน' },
+      { key: 'payments', label: 'QR และบัญชีรับเงิน' },
+      { key: 'payroll', label: 'เงินเดือนพนักงาน' }
+    ]
+  },
+  stock: {
+    label: 'สต็อก', icon: 'box', roles: ['admin'], tab: true,
+    items: [
+      { key: 'parts', label: 'อะไหล่' },
+      { key: 'inv_log', label: 'ประวัติสต็อก' }
+    ]
+  },
+  people: {
+    label: 'พนักงาน', icon: 'users', roles: ['admin'], tab: true,
+    items: [
+      { key: 'staff', label: 'พนักงานและบัญชีผู้ใช้' }
+    ]
+  },
+  settings: {
+    label: 'ตั้งค่า', icon: 'settings', roles: ['admin'], tab: true,
+    items: [
+      { key: 'shop', label: 'ข้อมูลร้านและหัวบิล' },
+      { key: 'audit', label: 'บันทึกการใช้งาน' }
+    ]
+  },
+  account: {
+    label: 'บัญชีฉัน', icon: 'user', roles: ['admin', 'staff'], tab: false,
+    items: [
+      { key: 'profile', label: 'บัญชีของฉัน' },
+      { key: 'my_slips', label: 'สลิปเงินเดือนฉัน' }
+    ]
+  }
+};
+
+// ==================== ข้อมูลจำลองเสมือนจริง (MOCK DATABASE) ====================
+const STATE = {
+  user: null,
+  shop: {
+    name: 'อู่ช่างเบิ้ม เซอร์วิส',
+    phone: '081-234-5678',
+    address: '99/9 ถนนรามคำแหง แขวงสะพานสูง เขตสะพานสูง กรุงเทพมหานคร 10240',
+    taxId: '0105566012345'
+  },
+  promptpayId: '0812345678',
+  promptpayName: 'อู่ช่างเบิ้ม เซอร์วิส',
+  users: [
+    { id: 1, username: 'admin', name: 'ผู้ดูแลระบบ', sub: 'ผู้ดูแลระบบ', role: 'admin', phone: '081-234-5678', idCard: '1100700000001', salary: 25000, active: true },
+    { id: 2, username: 'akkaradet', name: 'อัครเดช เทพาเทพารักษ์', sub: 'ช่างซ่อมบำรุง', role: 'staff', phone: '094-874-4392', idCard: '1105500599891', salary: 18500, active: true },
+    { id: 3, username: 'somchai', name: 'สมชาย ใจดี', sub: 'หัวหน้าช่างเครื่อง', role: 'staff', phone: '089-555-1212', idCard: '3100901234567', salary: 21000, active: true }
+  ],
+  parts: [
+    { id: 1, code: 'OIL-5W30', name: 'น้ำมันเครื่องสังเคราะห์แท้ 5W-30 (4L)', cost: 950, price: 1450, stock: 14 },
+    { id: 2, code: 'BRK-PAD-F', name: 'ผ้าเบรคหน้า Bendix General CT', cost: 800, price: 1350, stock: 3 },
+    { id: 3, code: 'FLT-OIL-01', name: 'ไส้กรองน้ำมันเครื่องแท้', cost: 180, price: 320, stock: 22 },
+    { id: 4, code: 'BAT-DIN65', name: 'แบตเตอรี่แห้ง GS DIN65', cost: 2100, price: 2850, stock: 2 }
+  ],
+  invLogs: [
+    { time: '15/12/2026 11:25', code: 'OIL-5W30', name: 'น้ำมันเครื่องสังเคราะห์แท้ 5W-30 (4L)', type: 'out', qty: -1, ref: 'ใบงาน #101 (กข 1234)', by: 'อัครเดช เทพาเทพารักษ์' },
+    { time: '15/12/2026 10:30', code: 'BRK-PAD-F', name: 'ผ้าเบรคหน้า Bendix General CT', type: 'out', qty: -1, ref: 'ใบงาน #102 (กช 2135)', by: 'สมชาย ใจดี' },
+    { time: '14/12/2026 09:00', code: 'OIL-5W30', name: 'น้ำมันเครื่องสังเคราะห์แท้ 5W-30 (4L)', type: 'in', qty: +10, ref: 'รับเข้าสต็อกประจำสัปดาห์', by: 'ผู้ดูแลระบบ' }
+  ],
+  jobs: [
+    {
+      id: 101, date: '15/12/2026', plate: 'กข 1234', customer: 'คุณธนพล รักรถ', phone: '086-111-2233',
+      car: 'Honda Civic FC · สีขาว', mileage: 85400, status: 'repairing', statusLabel: 'กำลังซ่อม', progress: 65,
+      paid: false,
+      photos: [
+        { url: makeCarSvg('#e5e7eb', 'กข 1234', 'รับรถเข้าอู่ · 09:15'), caption: 'สภาพรถก่อนเข้าซ่อม', time: '15/12/2026 09:15', by: 'ผู้ดูแลระบบ' },
+        { url: makeCarSvg('#9ca3af', 'กข 1234', 'เปลี่ยนถ่ายน้ำมันเครื่อง · 11:30'), caption: 'เปลี่ยนถ่ายน้ำมันเครื่อง 5W-30 เรียบร้อย', time: '15/12/2026 11:30', by: 'อัครเดช เทพาเทพารักษ์' }
+      ],
+      items: [
+        { name: 'น้ำมันเครื่องสังเคราะห์แท้ 5W-30 (4L)', qty: 1, cost: 950, price: 1450 },
+        { name: 'ไส้กรองน้ำมันเครื่องแท้', qty: 1, cost: 180, price: 320 },
+        { name: 'ค่าแรงเช็คระยะและเปลี่ยนถ่าย', qty: 1, cost: 0, price: 500 }
+      ],
+      timeline: [
+        { time: '15/12/2026 09:15', title: 'รับรถเข้าอู่', desc: 'ตรวจเช็คระยะ 85,000 กม. และเช็คช่วงล่างหน้า', by: 'ผู้ดูแลระบบ' },
+        { time: '15/12/2026 11:30', title: 'กำลังดำเนินการซ่อม', desc: 'เปลี่ยนถ่ายน้ำมันเครื่องและไส้กรองเรียบร้อย กำลังเช็คผ้าเบรค', by: 'อัครเดช เทพาเทพารักษ์' }
+      ]
+    },
+    {
+      id: 102, date: '15/12/2026', plate: 'กช 2135', customer: 'คุณวิภาดา สุขใจ', phone: '082-999-8877',
+      car: 'Toyota Yaris Ativ · สีแดง', mileage: 42100, status: 'waiting', statusLabel: 'รออะไหล่', progress: 40,
+      paid: false,
+      photos: [
+        { url: makeCarSvg('#dc2626', 'กช 2135', 'ตรวจเช็คระบบเบรค · 10:00'), caption: 'ถอดล้อตรวจเช็คจานเบรคหน้า', time: '15/12/2026 10:00', by: 'อัครเดช เทพาเทพารักษ์' }
+      ],
+      items: [
+        { name: 'ผ้าเบรคหน้า Bendix General CT', qty: 1, cost: 800, price: 1350 },
+        { name: 'ค่าแรงเจียรจานเบรค + เปลี่ยนผ้าเบรค', qty: 1, cost: 0, price: 600 }
+      ],
+      timeline: [
+        { time: '15/12/2026 10:00', title: 'รับรถเข้าอู่', desc: 'ลูกค้าแจ้งเบรคมีเสียงดังเวลาเหยียบ', by: 'อัครเดช เทพาเทพารักษ์' },
+        { time: '15/12/2026 10:45', title: 'รออะไหล่', desc: 'ถอดจานเบรคส่งโรงกลึงเจียร รอประกอบกลับช่วงบ่าย', by: 'สมชาย ใจดี' }
+      ]
+    },
+    {
+      id: 103, date: '14/12/2026', plate: '8กท 9988', customer: 'บจก. สยามโลจิสติกส์', phone: '02-444-5566',
+      car: 'Isuzu D-Max 1.9 · สีบรอนซ์', mileage: 120500, status: 'done', statusLabel: 'ปิดงานแล้ว', progress: 100,
+      paid: true,
+      photos: [
+        { url: makeCarSvg('#64748b', '8กท 9988', 'เปลี่ยนแบตเตอรี่สำเร็จ · 15:30'), caption: 'ติดตั้งแบตเตอรี่ GS DIN65 และทดสอบไฟชาร์จ', time: '14/12/2026 15:30', by: 'สมชาย ใจดี' }
+      ],
+      items: [
+        { name: 'แบตเตอรี่แห้ง GS DIN65', qty: 1, cost: 2100, price: 2850 },
+        { name: 'ตรวจเช็คระบบไดชาร์จ', qty: 1, cost: 0, price: 300 }
+      ],
+      timeline: [
+        { time: '14/12/2026 14:00', title: 'รับรถเข้าอู่', desc: 'รถสตาร์ทไม่ติด แบตเตอรี่เสื่อมสภาพ', by: 'ผู้ดูแลระบบ' },
+        { time: '14/12/2026 15:30', title: 'ปิดงานแล้ว', desc: 'เปลี่ยนแบตเตอรี่ใหม่และวัดไฟไดชาร์จปกติ ส่งมอบเรียบร้อย', by: 'สมชาย ใจดี' }
+      ]
+    }
+  ],
+  slips: [
+    { id: 1, userId: 2, empName: 'อัครเดช เทพาเทพารักษ์', month: '2026-11', base: 18500, bonus: 1500, deduct: 0, net: 20000, paidAt: '30/11/2026 17:05', note: 'โอนเข้าบัญชี กสิกรไทย xxx-2-8841-x', ref: '20261130998124', imgUrl: null },
+    { id: 2, userId: 3, empName: 'สมชาย ใจดี', month: '2026-11', base: 21000, bonus: 1000, deduct: 500, net: 21500, paidAt: '30/11/2026 17:08', note: 'โอนเข้าบัญชี ไทยพาณิชย์ xxx-1-5520-x (หักเบิกล่วงหน้า 500)', ref: '20261130998129', imgUrl: null }
+  ],
+  logs: [
+    { time: '15/12/2026 17:45', user: 'ผู้ดูแลระบบ', action: 'อัปเดตฐานเงินเดือน สมชาย ใจดี เป็น ฿21,000.00' },
+    { time: '15/12/2026 11:30', user: 'อัครเดช เทพาเทพารักษ์', action: 'เปลี่ยนสถานะรถ กข 1234 เป็น กำลังดำเนินการซ่อม (65%) + อัปโหลดรูป 1 รูป' },
+    { time: '14/12/2026 15:30', user: 'สมชาย ใจดี', action: 'ปิดงานซ่อมรถ 8กท 9988 ยอดสุทธิ ฿3,150.00' }
+  ]
+};
+
+function nowStamp() {
+  const d = new Date();
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const yyyy = d.getFullYear();
+  const hh = String(d.getHours()).padStart(2,'0');
+  const mi = String(d.getMinutes()).padStart(2,'0');
+  return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
+}
+
+function addAudit(text) {
+  STATE.logs.unshift({
+    time: nowStamp(),
+    user: STATE.user ? STATE.user.name : 'ระบบ',
+    action: text
+  });
+}
+
+// ==================== ระบบ LOGIN ====================
+function switchLoginMode(mode) {
+  document.getElementById('sw-staff').classList.toggle('active', mode === 'staff');
+  document.getElementById('sw-cust').classList.toggle('active', mode === 'cust');
+  document.getElementById('panel-staff').classList.toggle('hidden', mode !== 'staff');
+  document.getElementById('panel-cust').classList.toggle('hidden', mode !== 'cust');
+  if (mode === 'cust') searchCustomerCar();
+}
+
+function instantLogin(uname) {
+  document.getElementById('inUser').value = uname;
+  document.getElementById('inPass').value = '12345678';
+  doLogin();
+}
+
+function doLogin() {
+  const uname = document.getElementById('inUser').value.trim();
+  const u = STATE.users.find(x => x.username === uname);
+  if (!u) { alert('ไม่พบชื่อผู้ใช้นี้ (ทดสอบด้วย admin หรือ akkaradet)'); return; }
+  STATE.user = u;
+  addAudit(`เข้าสู่ระบบสำเร็จ (${u.role.toUpperCase()})`);
+  document.getElementById('view-login').classList.add('hidden');
+  document.getElementById('view-app').classList.remove('hidden');
+  document.getElementById('userChip').innerHTML = `${ICONS.user} <span>${u.name}</span> <span class="role-sub">${u.sub}</span>`;
+
+  if (u.role === 'admin') goNav('money', 'reports');
+  else goNav('repair', 'dashboard');
+}
+
+function doLogout() {
+  addAudit('ออกจากระบบ');
+  STATE.user = null;
+  document.getElementById('view-app').classList.add('hidden');
+  document.getElementById('view-login').classList.remove('hidden');
+}
+
+function fillPlate(p) { document.getElementById('custPlate').value = p; searchCustomerCar(); }
+
+function searchCustomerCar() {
+  const q = document.getElementById('custPlate').value.replace(/[\s\-]/g, '');
+  const j = STATE.jobs.find(x => x.plate.replace(/[\s\-]/g, '') === q);
+  const out = document.getElementById('custOutput');
+  if (!j) { out.innerHTML = `<div class="alert alert-danger py-2 small">ไม่พบทะเบียนรถนี้ในระบบ</div>`; return; }
+  const total = j.items.reduce((s,i)=>s+i.price*i.qty, 0);
+  const stCls = j.status === 'done' ? 'st-green' : (j.status === 'waiting' ? 'st-amber' : 'st-red');
+  const latestImg = j.photos.length ? j.photos[j.photos.length - 1].url : makeCarSvg('#4b5563', j.plate, 'สถานะปัจจุบัน');
+
+  out.innerHTML = `
+    <div style="background:var(--black-850); border:1px solid var(--red-700); border-radius:10px; padding:.9rem;">
+      <div class="veh-banner" style="height:140px">
+        <img src="${latestImg}" alt="">
+      </div>
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="plate-tag">${j.plate}</span>
+        <span class="pill-status ${stCls}">${j.statusLabel}</span>
+      </div>
+      <div class="small mb-2" style="color:var(--gray-300)">${j.car} · ไมล์ ${j.mileage.toLocaleString()} กม.</div>
+      <div class="progress-track mb-1"><div class="progress-fill" style="width:${j.progress}%"></div></div>
+      <div class="d-flex justify-content-between small mb-2">
+        <span style="color:var(--gray-400)">ความคืบหน้า</span><b style="color:var(--red-glow)">${j.progress}%</b>
+      </div>
+      ${j.photos.length ? `
+        <div class="mb-2">
+          <div class="small fw-bold mb-1">📸 รูปภาพอัปเดตจากช่าง (${j.photos.length} รูป)</div>
+          <div class="veh-photo-strip">
+            ${j.photos.map(p => `<div class="veh-thumb" onclick="openPhotoView('${p.url}', '${j.plate} · ${p.caption}')"><img src="${p.url}"></div>`).join('')}
+          </div>
+        </div>
+      ` : ''}
+      <div class="border-top border-secondary pt-2 mb-2 small">
+        ${j.timeline.map(t => `<div class="mb-1" style="color:var(--gray-400)">• <b class="text-white">${t.title}</b> (${t.time})<br><span class="ms-2">${t.desc}</span></div>`).join('')}
+      </div>
+      <div class="d-flex justify-content-between align-items-center border-top border-secondary pt-2">
+        <div><span class="small" style="color:var(--gray-400)">ยอดสุทธิ:</span> <b class="font-monospace text-warning fs-5">฿${total.toLocaleString()}</b></div>
+        <button class="btn-garage-red py-1 px-2" onclick="openQrInvoice(${j.id})">${j.paid ? '🧾 ดูใบเสร็จ' : '💳 ชำระเงิน QR'}</button>
+      </div>
+    </div>`;
+}
+
+// ==================== ระบบนำทาง (TOP TABS + SUB PILLS) ====================
+function goNav(secKey, itemKey) {
+  const role = STATE.user.role;
+  const tabsEl = document.getElementById('mainTabs');
+  tabsEl.innerHTML = Object.entries(NAV_TREE)
+    .filter(([_, sec]) => sec.tab && sec.roles.includes(role))
+    .map(([k, sec]) => `
+      <button class="nav-tab ${k === secKey ? 'active' : ''}" onclick="goNav('${k}', '${sec.items[0].key}')">
+        ${ICONS[sec.icon]} <span>${sec.label}</span>
+      </button>
+    `).join('');
+
+  const pillsEl = document.getElementById('subPills');
+  const sec = NAV_TREE[secKey];
+  pillsEl.innerHTML = sec.items
+    .map(it => `<button class="sub-pill ${it.key === itemKey ? 'active' : ''}" onclick="goNav('${secKey}', '${it.key}')">${it.label}</button>`)
+    .join('');
+
+  const body = document.getElementById('pageBody');
+  body.classList.remove('fade-up');
+  void body.offsetWidth;
+  body.classList.add('fade-up');
+
+  renderView(secKey, itemKey);
+}
+
+// ==================== RENDER เนื้อหาแต่ละหน้า ====================
+function renderView(sec, key) {
+  const body = document.getElementById('pageBody');
+  const isAdmin = STATE.user.role === 'admin';
+
+  // ==================== 1. การเงิน > สรุปรายรับ ====================
+  if (sec === 'money' && key === 'reports') {
+    const carsIn = STATE.jobs.length;
+    const carsOut = STATE.jobs.filter(j => j.status === 'done').length;
+    let totalInc = 0, totalCost = 0;
+    STATE.jobs.forEach(j => j.items.forEach(i => { totalInc += i.price * i.qty; totalCost += i.cost * i.qty; }));
+    const totalProfit = totalInc - totalCost;
+
+    const byDate = {};
+    STATE.jobs.forEach(j => {
+      if (!byDate[j.date]) byDate[j.date] = { in: 0, out: 0, inc: 0, cost: 0 };
+      byDate[j.date].in += 1;
+      if (j.status === 'done') byDate[j.date].out += 1;
+      j.items.forEach(i => { byDate[j.date].inc += i.price * i.qty; byDate[j.date].cost += i.cost * i.qty; });
+    });
+
+    body.innerHTML = `
+      <h4 class="page-title">📅 สรุปรถเข้า-ออก และยอดขาย</h4>
+
+      <div class="garage-card">
+        <div class="row g-2 align-items-end">
+          <div class="col-auto">
+            <label class="form-label-sm">มุมมอง</label>
+            <select class="form-select" style="min-width:120px" onchange="goNav('money','reports')">
+              <option selected>รายวัน</option>
+              <option>รายเดือน</option>
+              <option>รายปี</option>
+            </select>
+          </div>
+          <div class="col-auto">
+            <label class="form-label-sm">จากวันที่</label>
+            <input type="date" class="form-control" value="2026-11-15">
+          </div>
+          <div class="col-auto">
+            <label class="form-label-sm">ถึงวันที่</label>
+            <input type="date" class="form-control" value="2026-12-15">
+          </div>
+          <div class="col-auto d-flex gap-2">
+            <button class="btn-garage-red" onclick="goNav('money','reports')">🔍 ดูข้อมูล</button>
+            <button class="btn-garage-ghost" onclick="goNav('money','reports')">ล้างตัวกรองวันที่</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box border-red">
+          <div class="kpi-title">รถเข้าทั้งหมด</div>
+          <div class="kpi-num">🚗 ${carsIn}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">รถออก/ปิดงานแล้ว</div>
+          <div class="kpi-num">✅ ${carsOut}</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-title">รายรับรวม</div>
+          <div class="kpi-num">฿${totalInc.toLocaleString('en-US',{minimumFractionDigits:2})}</div>
+        </div>
+        <div class="kpi-box glow-red">
+          <div class="kpi-title">กำไรสุทธิรวม</div>
+          <div class="kpi-num">฿${totalProfit.toLocaleString('en-US',{minimumFractionDigits:2})}</div>
+        </div>
+      </div>
+
+      <div class="garage-card">
+        <h6 class="fw-bold mb-3">📊 สรุปรายวัน</h6>
+        <div class="table-responsive">
+          <table class="garage-table">
+            <thead>
+              <tr>
+                <th>ช่วงเวลา</th>
+                <th class="text-end">รถเข้า (คัน)</th>
+                <th class="text-end">รถออก/ปิดงาน (คัน)</th>
+                <th class="text-end">รายรับ</th>
+                <th class="text-end">ต้นทุน</th>
+                <th class="text-end">กำไร</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${Object.entries(byDate).map(([dt, d]) => `
+                <tr>
+                  <td class="fw-bold">${dt}</td>
+                  <td class="text-end font-monospace">🚗 ${d.in}</td>
+                  <td class="text-end font-monospace">✅ ${d.out}</td>
+                  <td class="text-end font-monospace text-danger fw-bold">฿${d.inc.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                  <td class="text-end font-monospace" style="color:var(--gray-400)">฿${d.cost.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                  <td class="text-end font-monospace fw-bold" style="color:var(--red-glow)">฿${(d.inc - d.cost).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td class="text-end">รวมทั้งหมด</td>
+                <td class="text-end font-monospace">🚗 ${carsIn}</td>
+                <td class="text-end font-monospace">✅ ${carsOut}</td>
+                <td class="text-end font-monospace text-danger">฿${totalInc.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="text-end font-monospace" style="color:var(--gray-400)">฿${totalCost.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="text-end font-monospace" style="color:var(--red-glow)">฿${totalProfit.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="small mt-3 mb-0" style="color:var(--gray-400)">
+          "รถเข้า" นับจากวันที่รับรถเข้าอู่ (time_in) · "รถออก/ปิดงาน" และยอดรายรับ-ต้นทุน-กำไร นับจากวันที่ปิดงาน (closed_at) จึงอาจเป็นคนละคันกันในแต่ละช่วงเวลาได้
+        </p>
+      </div>`;
+  }
+
+  // ==================== 2. การเงิน > บิลและการรับเงิน ====================
+  if (sec === 'money' && key === 'history') {
+    body.innerHTML = `
+      <h4 class="page-title">🧾 บิลและการรับเงิน</h4>
+      <div class="garage-card">
+        <div class="table-responsive">
+          <table class="garage-table">
+            <thead><tr><th>วันที่</th><th>ทะเบียน</th><th>ลูกค้า / รถ</th><th class="text-end">รายรับ</th><th class="text-end">ต้นทุน</th><th class="text-end">กำไร</th><th>สถานะชำระ</th><th class="text-center">ใบเสร็จ</th></tr></thead>
+            <tbody>
+              ${STATE.jobs.map(j => {
+                const inc = j.items.reduce((s,i)=>s+i.price*i.qty, 0);
+                const cost = j.items.reduce((s,i)=>s+i.cost*i.qty, 0);
+                return `<tr>
+                  <td class="font-monospace">${j.date}</td>
+                  <td><span class="plate-tag">${j.plate}</span></td>
+                  <td><b>${j.customer}</b><div class="small" style="color:var(--gray-400)">${j.car}</div></td>
+                  <td class="text-end font-monospace text-danger fw-bold">฿${inc.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                  <td class="text-end font-monospace" style="color:var(--gray-400)">฿${cost.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                  <td class="text-end font-monospace fw-bold" style="color:var(--red-glow)">฿${(inc-cost).toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                  <td>${j.paid ? '<span class="pill-status st-green">ชำระแล้ว</span>' : '<span class="pill-status st-amber">รอชำระ</span>'}</td>
+                  <td class="text-center"><button class="btn-garage-ghost py-1 px-2" onclick="openQrInvoice(${j.id})">🧾 เปิดบิล / QR</button></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  // ==================== 3. การเงิน > QR และบัญชีรับเงิน ====================
+  if (sec === 'money' && key === 'payments') {
+    const pendingSum = STATE.jobs.filter(j=>!j.paid).reduce((s,j)=>s+j.items.reduce((a,b)=>a+b.price*b.qty,0),0);
+    const paidSum = STATE.jobs.filter(j=>j.paid).reduce((s,j)=>s+j.items.reduce((a,b)=>a+b.price*b.qty,0),0);
+
+    body.innerHTML = `
+      <h4 class="page-title">💳 การชำระเงิน (QR พร้อมเพย์)</h4>
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-title">รอชำระ (${STATE.jobs.filter(j=>!j.paid).length} รายการ)</div><div class="kpi-num" style="color:#e8b64a">฿${pendingSum.toLocaleString('en-US',{minimumFractionDigits:2})}</div></div>
+        <div class="kpi-box"><div class="kpi-title">รับแล้วเดือนนี้</div><div class="kpi-num" style="color:#5fd58a">฿${paidSum.toLocaleString('en-US',{minimumFractionDigits:2})}</div></div>
+        <div class="kpi-box"><div class="kpi-title">รับแล้วทั้งหมด</div><div class="kpi-num">฿${paidSum.toLocaleString('en-US',{minimumFractionDigits:2})}</div></div>
+        <div class="kpi-box"><div class="kpi-title">บัญชีพร้อมเพย์ร้าน</div><div class="kpi-num" style="font-size:1.15rem">${STATE.promptpayId}</div></div>
+      </div>
+      <div class="row g-3">
+        <div class="col-lg-5">
+          <div class="garage-card h-100">
+            <h6 class="fw-bold mb-3">⚙️ บัญชีพร้อมเพย์ของร้าน</h6>
+            <label class="form-label-sm">เลขพร้อมเพย์ (เบอร์มือถือ 10 หลัก)</label>
+            <input type="text" id="ppIdInput" class="form-control font-monospace mb-2" value="${STATE.promptpayId}">
+            <label class="form-label-sm">ชื่อบัญชีรับเงิน</label>
+            <input type="text" id="ppNameInput" class="form-control mb-3" value="${STATE.promptpayName}">
+            <button class="btn-garage-red" onclick="savePromptPay()">💾 บันทึกบัญชีพร้อมเพย์</button>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="garage-card h-100">
+            <h6 class="fw-bold mb-3">รายการ QR ชำระเงิน</h6>
+            <table class="garage-table">
+              <thead><tr><th>ทะเบียน</th><th class="text-end">ยอดเงิน</th><th>สถานะ</th><th class="text-center">จัดการ</th></tr></thead>
+              <tbody>
+                ${STATE.jobs.map(j => {
+                  const sum = j.items.reduce((s,i)=>s+i.price*i.qty, 0);
+                  return `<tr>
+                    <td class="font-monospace">${j.plate}</td>
+                    <td class="text-end font-monospace fw-bold">฿${sum.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                    <td>${j.paid ? '<span class="pill-status st-green">ชำระแล้ว</span>' : '<span class="pill-status st-amber">รอชำระ</span>'}</td>
+                    <td class="text-center text-nowrap">
+                      <button class="btn-garage-ghost py-1 px-2 me-1" onclick="openQrInvoice(${j.id})">QR</button>
+                      ${!j.paid ? `<button class="btn-garage-red py-1 px-2" onclick="confirmPaid(${j.id}, 'payments')">✅ รับเงินแล้ว</button>` : ''}
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // ==================== 4. การเงิน > เงินเดือนพนักงาน ====================
+  if (sec === 'money' && key === 'payroll') {
+    body.innerHTML = `
+      <h4 class="page-title">💵 จัดการเงินเดือนและสลิปโอนเงิน</h4>
+      <div class="garage-card">
+        <h6 class="fw-bold mb-3">👥 ฐานเงินเดือนพนักงานรายบุคคล</h6>
+        <div class="table-responsive">
+          <table class="garage-table">
+            <thead><tr><th>พนักงาน</th><th>ตำแหน่ง</th><th class="text-end">ฐานเงินเดือนปัจจุบัน</th><th class="text-center">จัดการ</th></tr></thead>
+            <tbody>
+              ${STATE.users.map(u => `<tr>
+                <td><b>${u.name}</b> <span class="font-monospace small" style="color:var(--gray-400)">(@${u.username})</span></td>
+                <td><span class="pill-status ${u.role==='admin'?'st-red':'st-gray'}">${u.role.toUpperCase()}</span></td>
+                <td class="text-end font-monospace fw-bold text-warning fs-6">฿${u.salary.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="text-center text-nowrap">
+                  <button class="btn-garage-ghost py-1 px-2 me-1" onclick="adjustSalary(${u.id})">✏️ ปรับเงินเดือน</button>
+                  <button class="btn-garage-red py-1 px-2" onclick="openPaySalaryModal(${u.id})">💸 โอนเงิน / แนบสลิป</button>
+                </td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="garage-card">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+          <h6 class="fw-bold mb-0">🔒 ประวัติการโอนเงินเดือนและสลิป (ล็อกถาวร ห้ามลบหรือแก้ไข)</h6>
+          <span class="pill-status st-red">MySQL Trigger + Read-Only Storage</span>
+        </div>
+        <div class="table-responsive">
+          <table class="garage-table">
+            <thead><tr><th>งวดเดือน</th><th>วันที่โอน</th><th>พนักงาน</th><th class="text-end">ฐาน</th><th class="text-end">โบนัส</th><th class="text-end">หัก</th><th class="text-end">ยอดสุทธิ</th><th>หมายเหตุ</th><th class="text-center">สลิปโอนเงิน</th></tr></thead>
+            <tbody>
+              ${STATE.slips.map(s => `<tr>
+                <td class="font-monospace fw-bold">${s.month}</td>
+                <td class="font-monospace">${s.paidAt}</td>
+                <td>${s.empName}</td>
+                <td class="text-end font-monospace">฿${s.base.toLocaleString()}</td>
+                <td class="text-end font-monospace text-success">+${s.bonus.toLocaleString()}</td>
+                <td class="text-end font-monospace text-danger">-${s.deduct.toLocaleString()}</td>
+                <td class="text-end font-monospace fw-bold text-warning">฿${s.net.toLocaleString('en-US',{minimumFractionDigits:2})}</td>
+                <td class="small" style="color:var(--gray-400)">${s.note}</td>
+                <td class="text-center"><button class="btn-garage-ghost py-1 px-2" onclick="viewSlip(${s.id})">🖼️ ดูสลิป</button></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  // ==================== 5. งานซ่อม > งานวันนี้ (รองรับอัปโหลดรูปรถตอนรับเข้าอู่ + อัปเดตงาน) ====================
+  if (sec === 'repair' && key === 'dashboard') {
+    const active = STATE.jobs.filter(j => j.status !== 'done');
+    body.innerHTML = `
+      <h4 class="page-title">🛠️ งานซ่อมวันนี้ (${active.length} คันกำลังดำเนินการ)</h4>
+      <div class="row g-3">
+        <div class="col-lg-4">
+          <div class="garage-card">
+            <h6 class="fw-bold mb-3">➕ รับรถเข้าซ่อมใหม่</h6>
+            <label class="form-label-sm">ทะเบียนรถ *</label>
+            <input type="text" id="addPlate" class="form-control mb-2" placeholder="เช่น 1กข 5555">
+            <label class="form-label-sm">ชื่อลูกค้า *</label>
+            <input type="text" id="addCust" class="form-control mb-2" placeholder="ชื่อ-นามสกุลลูกค้า">
+            <label class="form-label-sm">ยี่ห้อ / รุ่น / สี</label>
+            <input type="text" id="addCar" class="form-control mb-2" placeholder="เช่น Toyota Fortuner สีดำ">
+            <label class="form-label-sm">เลขไมล์ (กม.)</label>
+            <input type="number" id="addMile" class="form-control mb-2" placeholder="65000">
+            <label class="form-label-sm">📷 รูปภาพสภาพรถตอนรับเข้า (อัปโหลดรูปจริงได้)</label>
+            <input type="file" id="addCarPhotos" accept="image/*" multiple class="form-control mb-3" onchange="previewNewCarFiles(this)">
+            <div id="newCarPreview" class="veh-photo-strip mb-3"></div>
+            <button class="btn-garage-red w-100" onclick="createJob()">💾 บันทึกรับรถเข้าอู่</button>
+          </div>
+        </div>
+        <div class="col-lg-8">
+          <div class="garage-card">
+            <h6 class="fw-bold mb-3">รายการรถในคิวซ่อม</h6>
+            <div class="table-responsive">
+              <table class="garage-table">
+                <thead><tr><th>รูปรถ</th><th>ทะเบียน</th><th>รถ / ลูกค้า</th><th>สถานะ</th>${isAdmin?'<th class="text-end">ยอดประเมิน</th>':''}<th class="text-center">จัดการ</th></tr></thead>
+                <tbody>
+                  ${active.map(j => {
+                    const sum = j.items.reduce((s,i)=>s+i.price*i.qty, 0);
+                    const thumb = j.photos.length ? j.photos[j.photos.length-1].url : makeCarSvg('#52525b', j.plate, 'รับรถเข้าอู่');
+                    return `<tr>
+                      <td>
+                        <div class="veh-thumb" onclick="openPhotoView('${thumb}', '${j.plate} · ${j.car}')">
+                          <img src="${thumb}" alt="">
+                        </div>
+                      </td>
+                      <td><span class="plate-tag">${j.plate}</span></td>
+                      <td>
+                        <b>${j.car}</b>
+                        <div class="small" style="color:var(--gray-400)">${j.customer} · 📸 ${j.photos.length} รูป</div>
+                      </td>
+                      <td><span class="pill-status ${j.status==='waiting'?'st-amber':'st-red'}">${j.statusLabel} (${j.progress}%)</span></td>
+                      ${isAdmin?`<td class="text-end font-monospace text-warning fw-bold">฿${sum.toLocaleString()}</td>`:''}
+                      <td class="text-center text-nowrap">
+                        <button class="btn-garage-ghost py-1 px-2 me-1" onclick="openProgressModal(${j.id})">📸 อัปเดต / ถ่ายรูป</button>
+                        <button class="btn-garage-ghost py-1 px-2 me-1" onclick="openAddItemModal(${j.id})">+ อะไหล่</button>
+                        <button class="btn-garage-red py-1 px-2" onclick="finishJob(${j.id})">✅ ปิดงาน</button>
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // ==================== 6. งานซ่อม > ติดตามรถ (แกลเลอรีรูปภาพ + ไทม์ไลน์) ====================
+  if (sec === 'repair' && key === 'vehicles') {
+    body.innerHTML = `
+      <h4 class="page-title">🚗 ติดตามรถ แกลเลอรีรูปภาพ และไทม์ไลน์</h4>
+      <div class="row g-3">
+        ${STATE.jobs.map(j => {
+          const latestImg = j.photos.length ? j.photos[j.photos.length - 1].url : makeCarSvg('#52525b', j.plate, 'รับรถเข้าอู่');
+          return `
+          <div class="col-md-6">
+            <div class="garage-card h-100">
+              <div class="veh-banner" style="cursor:pointer" onclick="openPhotoView('${latestImg}', '${j.plate} · ${j.car}')">
+                <img src="${latestImg}" alt="">
+              </div>
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="plate-tag">${j.plate}</span>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="pill-status ${j.status==='done'?'st-green':(j.status==='waiting'?'st-amber':'st-red')}">${j.statusLabel}</span>
+                  <button class="btn-garage-red py-1 px-2" style="font-size:.78rem" onclick="openProgressModal(${j.id})">📸 ถ่ายรูป / อัปเดต</button>
+                </div>
+              </div>
+              <div class="fw-bold">${j.car} <span class="small fw-normal" style="color:var(--gray-400)">· ${j.customer} (ไมล์ ${j.mileage.toLocaleString()} กม.)</span></div>
+              <div class="progress-track my-2"><div class="progress-fill" style="width:${j.progress}%"></div></div>
+
+              <div class="mb-3">
+                <div class="small fw-bold mb-1" style="color:var(--gray-300)">🖼️ รูปภาพทั้งหมดของรถคันนี้ (${j.photos.length} รูป)</div>
+                <div class="veh-photo-strip">
+                  ${j.photos.map(p => `
+                    <div class="veh-thumb" title="${p.caption}" onclick="openPhotoView('${p.url}', '${j.plate} · ${p.caption} (${p.time})')">
+                      <img src="${p.url}" alt="">
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="timeline mt-2">
+                ${j.timeline.map(t => `
+                  <div class="tl-item">
+                    <div class="tl-dot"></div>
+                    <div class="font-monospace small" style="color:var(--red-500)">${t.time}</div>
+                    <div class="fw-bold small">${t.title}</div>
+                    <div class="small" style="color:var(--gray-400)">${t.desc} · <i>โดย ${t.by}</i></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+  }
+
+  // ==================== 7. งานซ่อม > ประวัติการซ่อม ====================
+  if (sec === 'repair' && key === 'repair_history') {
+    body.innerHTML = `
+      <h4 class="page-title">📋 ประวัติการซ่อม (ไม่แสดงตัวเลขการเงิน)</h4>
+      <div class="garage-card">
+        <table class="garage-table">
+          <thead><tr><th>วันที่</th><th>ทะเบียน</th><th>รถ</th><th>เลขไมล์</th><th>รายการอะไหล่/บริการ</th><th>รูปภาพ</th><th>สถานะ</th></tr></thead>
+          <tbody>
+            ${STATE.jobs.map(j => `<tr>
+              <td class="font-monospace">${j.date}</td>
+              <td><span class="plate-tag">${j.plate}</span></td>
+              <td>${j.car}</td>
+              <td class="font-monospace">${j.mileage.toLocaleString()} กม.</td>
+              <td class="small">${j.items.map(i=>`${i.name} x${i.qty}`).join(', ')}</td>
+              <td class="font-monospace small">📸 ${j.photos.length} รูป</td>
+              <td><span class="pill-status ${j.status==='done'?'st-green':'st-red'}">${j.statusLabel}</span></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  // ==================== 8. สต็อก ====================
+  if (sec === 'stock') {
+    if (key === 'parts') {
+      body.innerHTML = `
+        <h4 class="page-title">📦 คลังอะไหล่</h4>
+        <div class="garage-card">
+          <table class="garage-table">
+            <thead><tr><th>รหัสอะไหล่</th><th>ชื่ออะไหล่</th><th class="text-end">ราคาทุน</th><th class="text-end">ราคาขาย</th><th class="text-center">คงเหลือ</th><th class="text-center">เติมสต็อก</th></tr></thead>
+            <tbody>
+              ${STATE.parts.map(p => `<tr>
+                <td class="font-monospace">${p.code}</td>
+                <td>${p.name}</td>
+                <td class="text-end font-monospace" style="color:var(--gray-400)">฿${p.cost.toLocaleString()}</td>
+                <td class="text-end font-monospace">฿${p.price.toLocaleString()}</td>
+                <td class="text-center font-monospace fw-bold ${p.stock<=5?'text-danger':'text-success'}">${p.stock} ชิ้น ${p.stock<=5?'⚠️ ใกล้หมด':''}</td>
+                <td class="text-center"><button class="btn-garage-ghost py-1 px-2" onclick="addStock(${p.id})">+5 ชิ้น</button></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    } else {
+      body.innerHTML = `
+        <h4 class="page-title">📜 ประวัติการเคลื่อนไหวสต็อก</h4>
+        <div class="garage-card">
+          <table class="garage-table">
+            <thead><tr><th>เวลา</th><th>รหัส</th><th>ชื่ออะไหล่</th><th class="text-center">จำนวน</th><th>อ้างอิง</th><th>ผู้ทำรายการ</th></tr></thead>
+            <tbody>
+              ${STATE.invLogs.map(l => `<tr>
+                <td class="font-monospace">${l.time}</td>
+                <td class="font-monospace">${l.code}</td>
+                <td>${l.name}</td>
+                <td class="text-center font-monospace fw-bold ${l.qty>0?'text-success':'text-danger'}">${l.qty>0?'+'+l.qty:l.qty}</td>
+                <td>${l.ref}</td>
+                <td style="color:var(--gray-400)">${l.by}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+  }
+
+  // ==================== 9. พนักงาน ====================
+  if (sec === 'people') {
+    body.innerHTML = `
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <h4 class="page-title mb-0">👥 พนักงานและบัญชีผู้ใช้</h4>
+        <button class="btn-garage-red" onclick="addNewStaffDemo()">➕ เพิ่มพนักงานใหม่</button>
+      </div>
+      <div class="garage-card">
+        <table class="garage-table">
+          <thead><tr><th>ชื่อ-นามสกุล</th><th>ชื่อผู้ใช้</th><th>สิทธิ์</th><th>เบอร์โทร</th><th>เลขบัตรประชาชน (AES-256)</th></tr></thead>
+          <tbody>
+            ${STATE.users.map(u => `<tr>
+              <td><b>${u.name}</b><div class="small" style="color:var(--gray-400)">${u.sub}</div></td>
+              <td class="font-monospace">@${u.username}</td>
+              <td><span class="pill-status ${u.role==='admin'?'st-red':'st-gray'}">${u.role.toUpperCase()}</span></td>
+              <td class="font-monospace">${u.phone}</td>
+              <td class="font-monospace">*********${u.idCard.slice(-4)} <button class="btn-garage-ghost py-0 px-2 ms-1" style="font-size:.75rem" onclick="revealIdCard('${u.name}', '${u.idCard}')">เปิดดู</button></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>`;
+  }
+
+  // ==================== 10. ตั้งค่า ====================
+  if (sec === 'settings') {
+    if (key === 'shop') {
+      body.innerHTML = `
+        <h4 class="page-title">⚙️ ข้อมูลร้านและหัวบิล</h4>
+        <div class="garage-card" style="max-width:650px">
+          <label class="form-label-sm">ชื่อร้าน / อู่</label>
+          <input type="text" id="shName" class="form-control mb-2" value="${STATE.shop.name}">
+          <label class="form-label-sm">เบอร์โทรศัพท์</label>
+          <input type="text" id="shPhone" class="form-control mb-2" value="${STATE.shop.phone}">
+          <label class="form-label-sm">เลขประจำตัวผู้เสียภาษี</label>
+          <input type="text" id="shTax" class="form-control font-monospace mb-2" value="${STATE.shop.taxId}">
+          <label class="form-label-sm">ที่อยู่บนหัวใบเสร็จ</label>
+          <textarea id="shAddr" class="form-control mb-3" rows="2">${STATE.shop.address}</textarea>
+          <button class="btn-garage-red" onclick="saveShopInfo()">💾 บันทึกข้อมูลร้าน</button>
+        </div>`;
+    } else {
+      body.innerHTML = `
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="page-title mb-0">🛡️ บันทึกการใช้งาน (Audit Log · ${STATE.logs.length} รายการ)</h4>
+        </div>
+        <div class="garage-card">
+          <table class="garage-table">
+            <thead><tr><th>วัน-เวลา</th><th>ผู้ดำเนินการ</th><th>รายละเอียดกิจกรรม</th></tr></thead>
+            <tbody>
+              ${STATE.logs.map(l => `<tr><td class="font-monospace">${l.time}</td><td><b>${l.user}</b></td><td>${l.action}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+  }
+
+  // ==================== 11. บัญชีฉัน & สลิปเงินเดือนฉัน ====================
+  if (sec === 'account') {
+    const u = STATE.user;
+    if (key === 'profile') {
+      body.innerHTML = `
+        <h4 class="page-title">👤 บัญชีของฉัน</h4>
+        <div class="garage-card" style="max-width:600px">
+          <div class="mb-2"><span style="color:var(--gray-400)">ชื่อ-นามสกุล:</span> <b>${u.name}</b></div>
+          <div class="mb-2"><span style="color:var(--gray-400)">ชื่อผู้ใช้:</span> <span class="font-monospace">@${u.username}</span></div>
+          <div class="mb-2"><span style="color:var(--gray-400)">ตำแหน่ง:</span> ${u.sub} (${u.role.toUpperCase()})</div>
+          <div class="mb-3"><span style="color:var(--gray-400)">ฐานเงินเดือนปัจจุบัน:</span> <b class="font-monospace text-warning">฿${u.salary.toLocaleString('en-US',{minimumFractionDigits:2})}</b></div>
+          <button class="btn-garage-red" onclick="goNav('account','my_slips')">📄 เปิดดูคลังสลิปเงินเดือนส่วนตัว</button>
+        </div>`;
+    } else {
+      const mySlips = STATE.slips.filter(s => s.userId === u.id);
+      body.innerHTML = `
+        <h4 class="page-title">📄 คลังสลิปเงินเดือนฉัน (${u.name})</h4>
+        <div class="garage-card">
+          <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <span class="small" style="color:var(--gray-400)">ฐานเงินเดือนปัจจุบัน: <b class="text-warning font-monospace">฿${u.salary.toLocaleString()}</b></span>
+            <span class="pill-status st-red">🔒 เอกสารล็อกถาวร ไม่สามารถลบได้</span>
+          </div>
+          <table class="garage-table">
+            <thead><tr><th>งวดเดือน</th><th>วันที่โอน</th><th class="text-end">ฐานเงินเดือน</th><th class="text-end">โบนัส</th><th class="text-end">หัก</th><th class="text-end">ยอดรับสุทธิ</th><th class="text-center">หลักฐานสลิป</th></tr></thead>
+            <tbody>
+              ${mySlips.length === 0 ? '<tr><td colspan="7" class="text-center py-4" style="color:var(--gray-400)">ยังไม่มีรายการโอนเงินเดือนสำหรับบัญชีนี้ (ลองเข้าสู่ระบบด้วยพนักงาน akkaradet เพื่อดูตัวอย่างสลิป)</td></tr>' :
+                mySlips.map(s => `<tr>
+                  <td class="font-monospace fw-bold">${s.month}</td>
+                  <td class="font-monospace">${s.paidAt}</td>
+                  <td class="text-end font-monospace">฿${s.base.toLocaleString()}</td>
+                  <td class="text-end font-monospace text-success">+${s.bonus.toLocaleString()}</td>
+                  <td class="text-end font-monospace text-danger">-${s.deduct.toLocaleString()}</td>
+                  <td class="text-end font-monospace fw-bold text-warning">฿${s.net.toLocaleString()}</td>
+                  <td class="text-center"><button class="btn-garage-ghost py-1 px-2" onclick="viewSlip(${s.id})">🖼️ เปิดดูสลิป</button></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+  }
+}
+
+// ==================== ACTIONS โต้ตอบ & อัปโหลดรูปรถ ====================
+function readFilesAsDataUrls(fileList) {
+  const files = Array.from(fileList || []);
+  return Promise.all(files.map(f => new Promise(resolve => {
+    const r = new FileReader();
+    r.onload = e => resolve(e.target.result);
+    r.readAsDataURL(f);
+  })));
+}
+
+function previewNewCarFiles(inp) {
+  const box = document.getElementById('newCarPreview');
+  box.innerHTML = '';
+  readFilesAsDataUrls(inp.files).then(urls => {
+    urls.forEach(u => {
+      box.innerHTML += `<div class="veh-thumb"><img src="${u}"></div>`;
+    });
+  });
+}
+
+async function createJob() {
+  const plate = document.getElementById('addPlate').value.trim();
+  const cust = document.getElementById('addCust').value.trim();
+  const car = document.getElementById('addCar').value.trim();
+  const mile = parseInt(document.getElementById('addMile').value) || 0;
+  const fileInp = document.getElementById('addCarPhotos');
+  if (!plate || !cust) { alert('กรุณากรอกทะเบียนรถและชื่อลูกค้า'); return; }
+
+  const uploadedUrls = await readFilesAsDataUrls(fileInp.files);
+  const ts = nowStamp();
+  const photos = uploadedUrls.length
+    ? uploadedUrls.map((u, idx) => ({ url: u, caption: `สภาพรถตอนรับเข้าอู่ #${idx+1}`, time: ts, by: STATE.user.name }))
+    : [{ url: makeCarSvg('#3b82f6', plate, 'รับรถเข้าอู่'), caption: 'รับรถเข้าอู่', time: ts, by: STATE.user.name }];
+
+  STATE.jobs.unshift({
+    id: Date.now(), date: '15/12/2026', plate, customer: cust, phone: '080-000-0000',
+    car: car || 'รถยนต์ทั่วไป', mileage: mile, status: 'repairing', statusLabel: 'รับรถเข้าอู่', progress: 15, paid: false,
+    photos,
+    items: [{ name: 'ค่าบริการตรวจเช็คเบื้องต้น', qty: 1, cost: 0, price: 300 }],
+    timeline: [{ time: ts, title: 'รับรถเข้าอู่', desc: `เปิดใบงานรับรถใหม่เข้าระบบ (แนบรูป ${photos.length} รูป)`, by: STATE.user.name }]
+  });
+  addAudit(`รับรถใหม่ทะเบียน ${plate} (${cust}) พร้อมรูปภาพ ${photos.length} รูป`);
+  goNav('repair', 'dashboard');
+}
+
+function openProgressModal(jobId) {
+  const j = STATE.jobs.find(x => x.id === jobId);
+  document.getElementById('progModalTitle').textContent = `📸 อัปเดตความคืบหน้า & อัปโหลดรูปรถ · ${j.plate}`;
+  document.getElementById('progModalBody').innerHTML = `
+    <div class="row g-2 small">
+      <div class="col-md-6">
+        <label class="form-label-sm">สถานะงานซ่อม</label>
+        <select id="pmStatus" class="form-select">
+          <option value="repairing" ${j.status==='repairing'?'selected':''}>กำลังดำเนินการซ่อม</option>
+          <option value="waiting" ${j.status==='waiting'?'selected':''}>รออะไหล่</option>
+          <option value="done" ${j.status==='done'?'selected':''}>ซ่อมเสร็จแล้ว / พร้อมส่งมอบ</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label-sm">ความคืบหน้า (%)</label>
+        <input type="number" id="pmProgress" class="form-control font-monospace" min="0" max="100" value="${Math.min(100, j.progress + 20)}">
+      </div>
+      <div class="col-12">
+        <label class="form-label-sm">รายละเอียดการทำงาน</label>
+        <input type="text" id="pmDesc" class="form-control" placeholder="เช่น เปลี่ยนผ้าเบรคและไล่ลมเบรคเรียบร้อย">
+      </div>
+      <div class="col-12">
+        <label class="form-label-sm">📷 เลือกรูปภาพรถอัปเดตให้ลูกค้าดู (เลือกได้หลายรูป)</label>
+        <input type="file" id="pmFiles" accept="image/*" multiple class="form-control" onchange="previewModalFiles(this)">
+        <div id="pmPreview" class="veh-photo-strip"></div>
+      </div>
+      <div class="col-12 mt-3">
+        <button class="btn-garage-red w-100 py-2" onclick="submitProgress(${j.id})">💾 บันทึกความคืบหน้าและรูปภาพ</button>
+      </div>
+    </div>
+  `;
+  new bootstrap.Modal(document.getElementById('progressModal')).show();
+}
+
+function previewModalFiles(inp) {
+  const box = document.getElementById('pmPreview');
+  box.innerHTML = '';
+  readFilesAsDataUrls(inp.files).then(urls => {
+    urls.forEach(u => { box.innerHTML += `<div class="veh-thumb"><img src="${u}"></div>`; });
+  });
+}
+
+async function submitProgress(jobId) {
+  const j = STATE.jobs.find(x => x.id === jobId);
+  const st = document.getElementById('pmStatus').value;
+  const prog = Math.max(0, Math.min(100, parseInt(document.getElementById('pmProgress').value) || j.progress));
+  const desc = document.getElementById('pmDesc').value.trim() || 'อัปเดตความคืบหน้างานซ่อม';
+  const fileInp = document.getElementById('pmFiles');
+  const urls = await readFilesAsDataUrls(fileInp.files);
+  const ts = nowStamp();
+
+  const labelMap = { repairing: 'กำลังซ่อม', waiting: 'รออะไหล่', done: 'ปิดงานแล้ว' };
+  j.status = st;
+  j.statusLabel = labelMap[st];
+  j.progress = st === 'done' ? 100 : prog;
+
+  if (urls.length) {
+    urls.forEach((u, idx) => {
+      j.photos.push({ url: u, caption: `${desc} #${idx+1}`, time: ts, by: STATE.user.name });
+    });
+  } else {
+    j.photos.push({ url: makeCarSvg('#e11d3c', j.plate, `${j.statusLabel} (${j.progress}%)`), caption: desc, time: ts, by: STATE.user.name });
+  }
+
+  j.timeline.push({
+    time: ts,
+    title: `${j.statusLabel} (${j.progress}%)`,
+    desc: desc + (urls.length ? ` · แนบรูปใหม่ ${urls.length} รูป` : ''),
+    by: STATE.user.name
+  });
+
+  addAudit(`อัปเดตสถานะรถ ${j.plate} เป็น "${j.statusLabel}" (${j.progress}%) + แนบรูปภาพ`);
+  bootstrap.Modal.getInstance(document.getElementById('progressModal')).hide();
+  goNav('repair', 'vehicles');
+}
+
+function openPhotoView(url, title) {
+  document.getElementById('photoViewTitle').textContent = '📷 ' + title;
+  document.getElementById('photoViewBody').innerHTML = `<img src="${url}" class="img-fluid rounded border border-secondary" style="max-height:70vh">`;
+  new bootstrap.Modal(document.getElementById('photoViewModal')).show();
+}
+
+function openAddItemModal(jobId) {
+  const j = STATE.jobs.find(x => x.id === jobId);
+  document.getElementById('itemModalTitle').textContent = `➕ เพิ่มรายการซ่อม · ${j.plate}`;
+  document.getElementById('itemModalBody').innerHTML = `
+    <label class="form-label-sm">เลือกอะไหล่จากสต็อก (ตัดสต็อกอัตโนมัติ)</label>
+    <select id="selPart" class="form-select mb-2">
+      <option value="">-- เลือกรายการอะไหล่ --</option>
+      ${STATE.parts.map(p => `<option value="${p.id}">${p.code} · ${p.name} (คงเหลือ ${p.stock}) - ฿${p.price}</option>`).join('')}
+    </select>
+    <button class="btn-garage-red w-100 mb-3" onclick="addPartToJob(${j.id})">เบิกอะไหล่ใส่ใบงาน</button>
+    <hr class="border-secondary">
+    <label class="form-label-sm">หรือเพิ่มค่าแรง / บริการ</label>
+    <input type="text" id="svcName" class="form-control mb-2" placeholder="เช่น ค่าแรงตั้งศูนย์ถ่วงล้อ">
+    <input type="number" id="svcPrice" class="form-control mb-2" placeholder="ราคา (บาท)">
+    <button class="btn-garage-ghost w-100" onclick="addServiceToJob(${j.id})">เพิ่มค่าบริการ</button>
+  `;
+  new bootstrap.Modal(document.getElementById('itemModal')).show();
+}
+
+function addPartToJob(jobId) {
+  const pid = parseInt(document.getElementById('selPart').value);
+  if (!pid) return;
+  const p = STATE.parts.find(x => x.id === pid);
+  if (p.stock <= 0) { alert('อะไหล่ในสต็อกหมด'); return; }
+  p.stock -= 1;
+  const j = STATE.jobs.find(x => x.id === jobId);
+  j.items.push({ name: p.name, qty: 1, cost: p.cost, price: p.price });
+  STATE.invLogs.unshift({ time: nowStamp(), code: p.code, name: p.name, type: 'out', qty: -1, ref: `ใบงาน ${j.plate}`, by: STATE.user.name });
+  addAudit(`เบิกอะไหล่ ${p.name} ใส่รถ ${j.plate}`);
+  bootstrap.Modal.getInstance(document.getElementById('itemModal')).hide();
+  goNav('repair', 'dashboard');
+}
+
+function addServiceToJob(jobId) {
+  const name = document.getElementById('svcName').value.trim();
+  const price = parseFloat(document.getElementById('svcPrice').value) || 0;
+  if (!name || price <= 0) return;
+  const j = STATE.jobs.find(x => x.id === jobId);
+  j.items.push({ name, qty: 1, cost: 0, price });
+  addAudit(`เพิ่มค่าบริการ "${name}" (฿${price.toLocaleString()}) ในรถ ${j.plate}`);
+  bootstrap.Modal.getInstance(document.getElementById('itemModal')).hide();
+  goNav('repair', 'dashboard');
+}
+
+function finishJob(id) {
+  const j = STATE.jobs.find(x => x.id === id);
+  j.status = 'done'; j.statusLabel = 'ปิดงานแล้ว'; j.progress = 100;
+  j.timeline.push({ time: nowStamp(), title: 'ปิดงานแล้ว', desc: 'ตรวจสอบคุณภาพเรียบร้อย พร้อมส่งมอบลูกค้า', by: STATE.user.name });
+  addAudit(`ปิดงานซ่อมรถ ${j.plate}`);
+  goNav('repair', 'dashboard');
+}
+
+function addStock(id) {
+  const p = STATE.parts.find(x => x.id === id);
+  p.stock += 5;
+  STATE.invLogs.unshift({ time: nowStamp(), code: p.code, name: p.name, type: 'in', qty: +5, ref: 'เติมสต็อกหน้าร้าน', by: STATE.user.name });
+  addAudit(`เติมสต็อกอะไหล่ ${p.code} (+5 ชิ้น)`);
+  goNav('stock', 'parts');
+}
+
+function savePromptPay() {
+  STATE.promptpayId = document.getElementById('ppIdInput').value.trim();
+  STATE.promptpayName = document.getElementById('ppNameInput').value.trim();
+  addAudit(`อัปเดตบัญชีพร้อมเพย์ร้านเป็น ${STATE.promptpayId}`);
+  alert('บันทึกบัญชีพร้อมเพย์เรียบร้อยแล้ว');
+  goNav('money', 'payments');
+}
+
+function saveShopInfo() {
+  STATE.shop.name = document.getElementById('shName').value.trim();
+  STATE.shop.phone = document.getElementById('shPhone').value.trim();
+  STATE.shop.taxId = document.getElementById('shTax').value.trim();
+  STATE.shop.address = document.getElementById('shAddr').value.trim();
+  addAudit('แก้ไขข้อมูลร้านและหัวใบเสร็จ');
+  alert('บันทึกข้อมูลร้านเรียบร้อยแล้ว');
+}
+
+function revealIdCard(empName, fullId) {
+  addAudit(`ขอดูเลขบัตรประชาชนเต็มของ ${empName}`);
+  alert(`เลขบัตรประชาชนของ ${empName}: ${fullId}\n(ระบบบันทึกประวัติการเข้าดูใน Audit Log แล้ว)`);
+}
+
+function addNewStaffDemo() {
+  const name = prompt('ชื่อ-นามสกุล พนักงานใหม่:', 'ธนวัฒน์ ช่างสี');
+  if (!name) return;
+  const uname = prompt('ชื่อผู้ใช้ (Username):', 'thanawat');
+  if (!uname) return;
+  STATE.users.push({ id: Date.now(), username: uname, name, sub: 'ช่างซ่อมทั่วไป', role: 'staff', phone: '085-123-9876', idCard: '1100700000001', salary: 17000, active: true });
+  addAudit(`เพิ่มพนักงานใหม่ ${name} (@${uname})`);
+  goNav('people', 'staff');
+}
+
+function adjustSalary(uid) {
+  const u = STATE.users.find(x => x.id === uid);
+  const v = prompt(`ปรับฐานเงินเดือนของ ${u.name}\nฐานปัจจุบัน: ฿${u.salary.toLocaleString()}\nกรอกฐานเงินเดือนใหม่ (บาท):`, u.salary);
+  if (v !== null && !isNaN(parseFloat(v)) && parseFloat(v) >= 0) {
+    const old = u.salary;
+    u.salary = parseFloat(v);
+    addAudit(`ปรับฐานเงินเดือน ${u.name} จาก ฿${old.toLocaleString()} เป็น ฿${u.salary.toLocaleString()}`);
+    goNav('money', 'payroll');
+  }
+}
+
+function openPaySalaryModal(uid) {
+  const u = STATE.users.find(x => x.id === uid);
+  document.getElementById('paySalaryTitle').textContent = `💸 โอนเงินเดือน: ${u.name}`;
+  document.getElementById('paySalaryBody').innerHTML = `
+    <div class="alert alert-warning py-2 small">
+      ⚠️ <b>คำเตือน:</b> เมื่อบันทึกแล้ว รูปสลิปและยอดโอนจะถูกล็อกถาวร <b>ไม่สามารถลบหรือแก้ไขได้</b>
+    </div>
+    <div class="row g-2 small">
+      <div class="col-6"><label class="form-label-sm">งวดเดือน</label><input type="month" id="psMonth" class="form-control" value="2026-12"></div>
+      <div class="col-6"><label class="form-label-sm">ฐานเงินเดือน (บาท)</label><input type="number" id="psBase" class="form-control font-monospace" value="${u.salary}"></div>
+      <div class="col-6"><label class="form-label-sm">โบนัส / ค่าล่วงเวลา (+)</label><input type="number" id="psBonus" class="form-control font-monospace" value="0"></div>
+      <div class="col-6"><label class="form-label-sm">รายการหัก (-)</label><input type="number" id="psDeduct" class="form-control font-monospace" value="0"></div>
+      <div class="col-12">
+        <label class="form-label-sm">แนบไฟล์รูปสลิปโอนเงิน (เลือกไฟล์รูปจริงได้)</label>
+        <input type="file" id="psFile" accept="image/*" class="form-control">
+      </div>
+      <div class="col-12"><label class="form-label-sm">หมายเหตุ</label><input type="text" id="psNote" class="form-control" value="โอนผ่าน Mobile Banking (ล็อกสลิปถาวร)"></div>
+      <div class="col-12 mt-3">
+        <button class="btn-garage-red w-100 py-2" onclick="submitPaySalary(${u.id})">🔒 ยืนยันการจ่ายและล็อกสลิปถาวร</button>
+      </div>
+    </div>`;
+  new bootstrap.Modal(document.getElementById('paySalaryModal')).show();
+}
+
+async function submitPaySalary(uid) {
+  const u = STATE.users.find(x => x.id === uid);
+  const month = document.getElementById('psMonth').value;
+  const base = parseFloat(document.getElementById('psBase').value) || 0;
+  const bonus = parseFloat(document.getElementById('psBonus').value) || 0;
+  const deduct = parseFloat(document.getElementById('psDeduct').value) || 0;
+  const net = Math.max(0, base + bonus - deduct);
+  const note = document.getElementById('psNote').value.trim();
+  const fileInp = document.getElementById('psFile');
+
+  const urls = await readFilesAsDataUrls(fileInp.files);
+  STATE.slips.unshift({
+    id: Date.now(), userId: u.id, empName: u.name, month, base, bonus, deduct, net,
+    paidAt: nowStamp(), note, ref: '20261215' + Math.floor(100000 + Math.random()*900000), imgUrl: urls[0] || null
+  });
+  addAudit(`โอนเงินเดือนงวด ${month} ให้ ${u.name} ยอดสุทธิ ฿${net.toLocaleString()} (ล็อกสลิปถาวร)`);
+  bootstrap.Modal.getInstance(document.getElementById('paySalaryModal')).hide();
+  goNav('money', 'payroll');
+}
+
+function openQrInvoice(jobId) {
+  const j = STATE.jobs.find(x => x.id === jobId);
+  const total = j.items.reduce((s,i)=>s+i.price*i.qty, 0);
+  document.getElementById('qrModalBody').innerHTML = `
+    <div class="p-3 bg-white text-dark rounded">
+      <div class="d-flex justify-content-between border-bottom pb-2 mb-2">
+        <div>
+          <h5 class="fw-bold mb-0">${STATE.shop.name}</h5>
+          <div class="small text-muted">${STATE.shop.address}</div>
+          <div class="small text-muted">โทร: ${STATE.shop.phone} · เลขผู้เสียภาษี: ${STATE.shop.taxId}</div>
+        </div>
+        <div class="text-end font-monospace">
+          <b>ทะเบียน: ${j.plate}</b><br>
+          <small>ลูกค้า: ${j.customer}</small><br>
+          <small>วันที่: ${j.date}</small>
+        </div>
+      </div>
+      <table class="table table-sm text-dark small">
+        <thead><tr><th>รายการ</th><th class="text-center">จำนวน</th><th class="text-end">ราคา/หน่วย</th><th class="text-end">รวม</th></tr></thead>
+        <tbody>
+          ${j.items.map(i => `<tr><td>${i.name}</td><td class="text-center">${i.qty}</td><td class="text-end">฿${i.price.toLocaleString()}</td><td class="text-end">฿${(i.price*i.qty).toLocaleString()}</td></tr>`).join('')}
+          <tr class="fw-bold table-secondary"><td colspan="3" class="text-end">ยอดสุทธิ</td><td class="text-end text-danger fs-6">฿${total.toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr>
+        </tbody>
+      </table>
+      <div class="text-center border-top pt-3">
+        ${j.paid ? '<div class="alert alert-success py-2 fw-bold mb-0">✅ ชำระเงินเรียบร้อยแล้ว</div>' : `
+          <div class="fw-bold text-primary mb-1">สแกน QR พร้อมเพย์ (ล็อกยอด ฿${total.toLocaleString('en-US',{minimumFractionDigits:2})})</div>
+          <svg width="145" height="145" viewBox="0 0 100 100" class="border p-1 bg-white">
+            <rect width="100" height="100" fill="#fff"/>
+            <path d="M10 10h25v25H10zM15 15v15h15V15zM65 10h25v25H65zM70 15v15h15V15zM10 65h25v25H10zM15 70v15h15V70zM45 15h10v10H45zM45 45h20v10H45zM70 50h15v15H70zM45 70h10v20H45zM65 75h20v10H65z" fill="#000"/>
+          </svg>
+          <div class="small text-muted mt-1">พร้อมเพย์: ${STATE.promptpayId} (${STATE.promptpayName})</div>
+          ${STATE.user && STATE.user.role==='admin' ? `<button class="btn btn-success btn-sm mt-2 fw-bold" onclick="confirmPaid(${j.id}, 'history')">✅ ยืนยันรับเงินแล้ว</button>` : ''}
+        `}
+      </div>
+    </div>`;
+  new bootstrap.Modal(document.getElementById('qrModal')).show();
+}
+
+function confirmPaid(jobId, backTab) {
+  const j = STATE.jobs.find(x => x.id === jobId);
+  j.paid = true;
+  addAudit(`ยืนยันรับชำระเงินบิลทะเบียน ${j.plate}`);
+  const inst = bootstrap.Modal.getInstance(document.getElementById('qrModal'));
+  if (inst) inst.hide();
+  goNav('money', backTab);
+}
+
+function viewSlip(slipId) {
+  const s = STATE.slips.find(x => x.id === slipId);
+  document.getElementById('slipModalBody').innerHTML = `
+    <div class="p-3 bg-white text-dark rounded font-monospace small shadow">
+      <div class="text-center border-bottom pb-2 mb-2">
+        <div class="text-success fw-bold fs-6">✅ โอนเงินสำเร็จ (E-Slip)</div>
+        <div class="text-muted">${STATE.shop.name} · Payroll</div>
+      </div>
+      <div><b>ผู้รับเงิน:</b> ${s.empName}</div>
+      <div><b>งวดเดือน:</b> ${s.month}</div>
+      <div><b>วันที่โอน:</b> ${s.paidAt}</div>
+      <div><b>รหัสอ้างอิง:</b> ${s.ref}</div>
+      <div class="my-2 p-2 bg-light rounded text-center">
+        <div class="text-muted">จำนวนเงินโอนสุทธิ</div>
+        <div class="fs-4 fw-bold text-success">฿${s.net.toLocaleString('en-US',{minimumFractionDigits:2})}</div>
+      </div>
+      ${s.imgUrl ? `<div class="my-2 text-center"><img src="${s.imgUrl}" class="img-fluid rounded border" style="max-height:260px"></div>` : ''}
+      <div class="text-muted"><b>หมายเหตุ:</b> ${s.note}</div>
+      <div class="mt-2 pt-2 border-top text-center text-danger fw-bold">
+        🔒 เอกสารนี้ถูกล็อกถาวร ไม่สามารถลบหรือแก้ไขได้
+      </div>
+    </div>`;
+  new bootstrap.Modal(document.getElementById('slipModal')).show();
+}
+</script>
+</body>
+</html>
