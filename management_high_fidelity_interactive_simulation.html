@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>อู่ช่างเบิ้ม Management — ระบบจัดการอู่ซ่อมรถ (Night Shift Garage Simulation)</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+/* ===========================================================
+   อู่ช่างเบิ้ม — Theme: "Night Shift Garage" (theme.css + theme_v2.css)
+   =========================================================== */
+:root{
+  --black-950:#0a0a0b;
+  --black-900:#131315;
+  --black-800:#1c1c1f;
+  --black-700:#28282c;
+  --line:#333338;
+
+  --red-700:#7d0f21;
+  --red-600:#b3132b;
+  --red-500:#d81e3a;
+  --red-glow:#ff3b52;
+
+  --white:#f3f1ee;
+  --gray-300:#c8c6c3;
+  --gray-500:#8d8b89;
+
+  --font-display:'Kanit', 'Sarabun', sans-serif;
+  --font-body:'Sarabun', 'Kanit', sans-serif;
+  --font-mono:'JetBrains Mono', monospace;
+
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+*{ box-sizing:border-box; }
+body{
+  background:var(--black-950) !important;
+  color:var(--white);
+  font-family:var(--font-body);
+  min-height:100vh;
+  margin:0;
+  padding-bottom:64px;
+}
+
+h1,h2,h3,h4,h5,h6,.navbar-brand{
+  font-family:var(--font-display);
+  letter-spacing:.01em;
+}
+
+/* ---------- signature: hazard stripe ---------- */
+.stripe-bar{
+  height:6px;
+  width:100%;
+  background:repeating-linear-gradient(
+    -45deg,
+    var(--red-600) 0 18px,
+    var(--black-900) 18px 36px
+  );
+  background-size:200% 100%;
+  animation:stripe-crawl 6s linear infinite;
+}
+@keyframes stripe-crawl{
+  from{ background-position:0 0; }
+  to{ background-position:-72px 0; }
+}
+
+/* ---------- entrance & stagger ---------- */
+.fade-up{ opacity:0; animation:fadeUp .45s var(--ease) forwards; }
+@keyframes fadeUp{
+  from{ opacity:0; transform:translateY(12px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+.stagger > *{ opacity:0; animation:fadeUp .45s var(--ease) forwards; }
+.stagger > *:nth-child(1){ animation-delay:.03s; }
+.stagger > *:nth-child(2){ animation-delay:.07s; }
+.stagger > *:nth-child(3){ animation-delay:.11s; }
+.stagger > *:nth-child(4){ animation-delay:.15s; }
+.stagger > *:nth-child(5){ animation-delay:.19s; }
+.stagger > *:nth-child(n+6){ animation-delay:.23s; }
+
+/* ---------- navbar ---------- */
+.navbar.bg-dark{
+  background:linear-gradient(180deg, var(--black-900), var(--black-950)) !important;
+  border-bottom:1px solid var(--line);
+  box-shadow:0 2px 0 var(--red-700);
+}
+.navbar-brand{ color:var(--white) !important; font-weight:700; cursor:pointer; }
+.nav-menu-btn{
+  background:transparent; border:1px solid transparent; color:var(--gray-300);
+  font-family:var(--font-display); font-size:.82rem; font-weight:500;
+  padding:.35rem .65rem; border-radius:8px; transition:all .2s var(--ease);
+  white-space:nowrap;
+}
+.nav-menu-btn:hover{ color:var(--white); background:var(--black-800); border-color:var(--line); }
+.nav-menu-btn.active{
+  background:linear-gradient(135deg, var(--red-600), var(--red-700));
+  color:var(--white); border-color:var(--red-500);
+  box-shadow:0 3px 12px rgba(216,30,58,.4);
+}
+.navbar-toggler{ border-color:var(--red-600) !important; padding:.25rem .5rem; }
+
+/* ---------- cards ---------- */
+.card{
+  background:var(--black-900) !important;
+  border:1px solid var(--line) !important;
+  border-radius:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
+  transition:transform .28s var(--ease), box-shadow .28s var(--ease), border-color .28s var(--ease);
+}
+.card:hover{
+  transform:translateY(-2px);
+  border-color:var(--red-700) !important;
+  box-shadow:0 16px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(216,30,58,.15);
+}
+.card.no-hover:hover{ transform:none; }
+.text-secondary, .text-muted{ color:var(--gray-500) !important; }
+.text-dark{ color:var(--white) !important; }
+
+/* ---------- buttons ---------- */
+.btn{
+  font-family:var(--font-display);
+  font-weight:600;
+  border-radius:8px;
+  position:relative;
+  overflow:hidden;
+  transition:transform .2s var(--ease), box-shadow .25s var(--ease), filter .25s var(--ease);
+}
+.btn:active{ transform:scale(.97); }
+.btn-danger, .btn-primary, .btn-dark{
+  background:linear-gradient(135deg, var(--red-600), var(--red-700)) !important;
+  border:1px solid var(--red-500) !important;
+  color:var(--white) !important;
+}
+.btn-danger:hover, .btn-primary:hover, .btn-dark:hover{
+  box-shadow:0 6px 22px rgba(216,30,58,.45);
+  filter:brightness(1.08);
+}
+.btn-warning{
+  background:linear-gradient(135deg,#e8b64a,#b3812a) !important;
+  border:1px solid #e8b64a !important;
+  color:var(--black-950) !important;
+}
+.btn-info{
+  background:linear-gradient(135deg,#3b3b40,#222225) !important;
+  border:1px solid var(--line) !important;
+  color:var(--white) !important;
+}
+.btn-secondary, .btn-outline-secondary{
+  background:var(--black-800) !important;
+  border:1px solid var(--line) !important;
+  color:var(--gray-300) !important;
+}
+.btn-outline-secondary:hover{ color:var(--white) !important; border-color:var(--red-600) !important; }
+.btn-success{
+  background:linear-gradient(135deg,#218848,#166333) !important;
+  border:1px solid #35b867 !important;
+  color:#fff !important;
+}
+.btn-pulse{ animation:pulseGlow 2.6s ease-in-out infinite; }
+@keyframes pulseGlow{
+  0%,100%{ box-shadow:0 0 0 rgba(216,30,58,0); }
+  50%{ box-shadow:0 0 20px rgba(216,30,58,.5); }
+}
+
+/* ---------- forms ---------- */
+.form-control, .form-select{
+  background:var(--black-800) !important;
+  border:1px solid var(--line) !important;
+  color:var(--white) !important;
+  border-radius:8px;
+}
+.form-control::placeholder{ color:var(--gray-500); }
+.form-control:focus, .form-select:focus{
+  border-color:var(--red-600) !important;
+  box-shadow:0 0 0 .2rem rgba(216,30,58,.25) !important;
+}
+.form-label{ color:var(--gray-300); font-weight:600; font-size:.85rem; }
+
+/* ---------- nav pills ---------- */
+.nav-pills{
+  background:var(--black-800);
+  border-radius:10px;
+  padding:4px;
+}
+.nav-pills .nav-link{
+  color:var(--gray-500);
+  border-radius:8px;
+  font-family:var(--font-display);
+  transition:color .25s var(--ease), background .25s var(--ease);
+}
+.nav-pills .nav-link.active{
+  background:linear-gradient(135deg, var(--red-600), var(--red-700)) !important;
+  color:var(--white) !important;
+  box-shadow:0 4px 16px rgba(216,30,58,.4);
+}
+
+/* ---------- tables ---------- */
+.table{ color:var(--white); }
+.table > :not(caption) > * > *{
+  background:transparent;
+  border-bottom-color:var(--line);
+  color:var(--white);
+}
+.table thead th{
+  color:var(--red-500) !important;
+  font-family:var(--font-display);
+  font-weight:600;
+  letter-spacing:.03em;
+  font-size:.78rem;
+  border-bottom:2px solid var(--red-700) !important;
+  background:var(--black-800) !important;
+}
+.table-hover>tbody>tr:hover>*{ background-color:rgba(216,30,58,.08); }
+.font-monospace{ font-family:var(--font-mono) !important; }
+tr.total-row td{
+  background:linear-gradient(90deg, var(--black-800), var(--black-900)) !important;
+  color:var(--white) !important;
+  border-top:2px solid var(--red-600) !important;
+}
+.text-danger{ color:var(--red-500) !important; }
+.text-warning{ color:#e8b64a !important; }
+
+/* ---------- alerts & toast ---------- */
+.alert-danger{
+  background:rgba(216,30,58,.14) !important;
+  border:1px solid var(--red-700) !important;
+  color:var(--red-glow) !important;
+}
+.alert-success{
+  background:rgba(46,184,92,.14) !important;
+  border:1px solid #267a44 !important;
+  color:#6ce398 !important;
+}
+.alert-secondary{
+  background:var(--black-800) !important;
+  border:1px solid var(--line) !important;
+  color:var(--gray-300) !important;
+}
+.toast-box{
+  position:fixed; top:18px; right:18px; z-index:2000;
+  max-width:360px; display:flex; flex-direction:column; gap:8px;
+}
+.toast-msg{
+  background:var(--black-800); border:1px solid var(--red-600);
+  border-left:4px solid var(--red-500); color:var(--white);
+  padding:.75rem 1rem; border-radius:10px;
+  box-shadow:0 12px 32px rgba(0,0,0,.65);
+  font-size:.88rem; animation:fadeUp .3s var(--ease) forwards;
+}
+.toast-msg.ok{ border-color:#2f8a52; border-left-color:#5fd58a; }
+
+/* ---------- stat cards & KPI ---------- */
+.stat-card{
+  border-radius:12px; padding:1.1rem 1.25rem;
+  border:1px solid var(--line); position:relative; overflow:hidden;
+}
+.stat-card h6{ color:var(--gray-500); font-weight:500; margin-bottom:.35rem; font-size:.82rem; }
+.stat-card h3{ font-family:var(--font-mono); font-weight:700; margin:0; font-size:1.55rem; }
+.stat-cost{ background:var(--black-800); }
+.stat-cost h3{ color:var(--gray-300); }
+.stat-revenue{ background:var(--black-900); border-color:var(--red-700); }
+.stat-revenue h3{ color:var(--white); }
+.stat-profit{
+  background:linear-gradient(135deg, var(--red-700), var(--black-900));
+  border-color:var(--red-500);
+}
+.stat-profit h3{ color:var(--red-glow); animation:pulseGlow 3s ease-in-out infinite; }
+
+.kpi{
+  background:var(--black-900); border:1px solid var(--line); border-left:3px solid var(--line);
+  border-radius:10px; padding:.85rem 1rem; height:100%;
+  display:flex; flex-direction:column; justify-content:center;
+}
+.kpi-label{ color:var(--gray-500); font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; }
+.kpi-value{ font-family:var(--font-mono); font-size:1.7rem; font-weight:700; color:var(--white); line-height:1.2; }
+.kpi-active{ border-left-color:var(--red-500); } .kpi-active .kpi-value{ color:var(--red-glow); }
+.kpi-warn{ border-left-color:#e8b64a; }         .kpi-warn .kpi-value{ color:#e8b64a; }
+.kpi-info{ border-left-color:#6ec8d8; }         .kpi-info .kpi-value{ color:#6ec8d8; }
+.kpi-done{ border-left-color:#5fd58a; }         .kpi-done .kpi-value{ color:#5fd58a; }
+
+/* ---------- Status Badges & Pills ---------- */
+.pill{
+  display:inline-block; padding:.25rem .7rem; border-radius:999px;
+  font-family:var(--font-display); font-size:.75rem; font-weight:600;
+}
+.pill-progress{ background:rgba(216,30,58,.15); color:var(--red-glow); border:1px solid var(--red-700); }
+.pill-done{ background:rgba(255,255,255,.08); color:var(--gray-300); border:1px solid var(--line); }
+.pill-role-admin{ background:linear-gradient(135deg,var(--red-600),var(--red-700)); color:var(--white); padding:.2rem .6rem; border-radius:6px; font-size:.72rem; font-weight:700; }
+.pill-role-staff{ background:var(--black-800); color:var(--gray-300); padding:.2rem .6rem; border-radius:6px; font-size:.72rem; font-weight:700; border:1px solid var(--line); }
+.low-stock{ color:var(--red-glow) !important; font-weight:700; animation:pulseGlow 2.2s ease-in-out infinite; }
+.low-stock-row{ box-shadow:inset 3px 0 0 var(--red-600); }
+
+.status-badge{
+  display:inline-block; padding:.35rem .8rem; border-radius:999px;
+  font-family:var(--font-display); font-size:.75rem; font-weight:700;
+  letter-spacing:.02em; white-space:nowrap; border:1px solid transparent;
+}
+.status-sm{ font-size:.68rem; padding:.2rem .6rem; }
+.status-lg{ font-size:.9rem; padding:.5rem 1.1rem; }
+
+.st-received   { background:rgba(140,140,150,.15); color:#c8c6c3; border-color:#4a4a52; }
+.st-inspecting { background:rgba(90,150,220,.15);  color:#7db4e8; border-color:#3a6a9a; }
+.st-waiting    { background:rgba(232,182,74,.15);  color:#e8b64a; border-color:#8a6d2a; }
+.st-repairing  { background:rgba(216,30,58,.18);   color:var(--red-glow); border-color:var(--red-700); }
+.st-painting   { background:rgba(170,100,220,.15); color:#b98ae0; border-color:#6a4a8a; }
+.st-testing    { background:rgba(80,180,200,.15);  color:#6ec8d8; border-color:#3a7a8a; }
+.st-cleaning   { background:rgba(120,190,150,.15); color:#7fd0a0; border-color:#3a7a56; }
+.st-qc         { background:rgba(232,182,74,.2);   color:#f0c766; border-color:#8a6d2a; }
+.st-done       { background:rgba(60,180,100,.18);  color:#5fd58a; border-color:#2f7a4a; }
+.st-delivered  { background:rgba(60,180,100,.28);  color:#7fe0a5; border-color:#3f9a5f; }
+
+/* ---------- Plate & Progress ---------- */
+.plate-tag{
+  display:inline-block; font-family:var(--font-mono); font-weight:700;
+  background:var(--black-800); border:1px solid var(--red-700);
+  color:var(--white); padding:.3rem .8rem; border-radius:6px; letter-spacing:.06em;
+}
+.plate-lg{ font-size:1.45rem; padding:.45rem 1.1rem; }
+
+.progress-track{
+  height:8px; background:var(--black-800); border-radius:999px;
+  overflow:hidden; border:1px solid var(--line);
+}
+.progress-lg{ height:13px; }
+.progress-fill{
+  height:100%; border-radius:999px;
+  background:linear-gradient(90deg, var(--red-700), var(--red-glow));
+  box-shadow:0 0 14px rgba(255,59,82,.5);
+  transition:width .5s var(--ease);
+}
+
+/* ---------- Vehicle Card & Thumb ---------- */
+.veh-card{ overflow:hidden; cursor:pointer; }
+.veh-thumb{ position:relative; height:155px; background:var(--black-800); overflow:hidden; }
+.veh-thumb img{ width:100%; height:100%; object-fit:cover; transition:transform .4s var(--ease); }
+.veh-card:hover .veh-thumb img{ transform:scale(1.06); }
+.veh-thumb-empty{
+  width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+  font-size:3rem; opacity:.28;
+}
+.veh-thumb .status-badge{ position:absolute; top:10px; left:10px; backdrop-filter:blur(6px); }
+
+/* ---------- Timeline & Gallery ---------- */
+.timeline{ position:relative; padding-left:26px; }
+.timeline::before{
+  content:""; position:absolute; left:7px; top:6px; bottom:6px; width:2px;
+  background:linear-gradient(180deg, var(--red-600), var(--line));
+}
+.tl-item{ position:relative; padding-bottom:1.5rem; }
+.tl-item:last-child{ padding-bottom:0; }
+.tl-dot{
+  position:absolute; left:-26px; top:4px; width:16px; height:16px; border-radius:50%;
+  background:var(--black-800); border:3px solid var(--red-600);
+  box-shadow:0 0 12px rgba(216,30,58,.5);
+}
+.tl-dot.st-done, .tl-dot.st-delivered{ border-color:#5fd58a; box-shadow:0 0 12px rgba(95,213,138,.5); }
+.tl-dot.st-waiting, .tl-dot.st-qc{ border-color:#e8b64a; box-shadow:0 0 12px rgba(232,182,74,.5); }
+.tl-time{ font-family:var(--font-mono); font-size:.78rem; color:var(--red-500); font-weight:600; }
+.tl-title{ color:var(--white); font-weight:600; margin:.15rem 0 .2rem; }
+.tl-desc{ color:var(--gray-300); font-size:.86rem; margin-bottom:.35rem; }
+.tl-by{ color:var(--gray-500); font-size:.75rem; margin-top:.35rem; }
+.tl-photos{ display:flex; gap:6px; flex-wrap:wrap; margin-top:.5rem; }
+.tl-photos img{
+  width:72px; height:72px; object-fit:cover; border-radius:8px;
+  border:1px solid var(--line); cursor:pointer;
+}
+
+.gallery{ display:grid; grid-template-columns:repeat(auto-fill, minmax(110px,1fr)); gap:10px; }
+.gal-item{ position:relative; margin:0; }
+.gal-item img{
+  width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:8px;
+  border:1px solid var(--line); cursor:pointer;
+}
+.gal-item figcaption{ font-size:.68rem; color:var(--gray-300); margin-top:.3rem; line-height:1.35; }
+.gal-del-btn{
+  position:absolute; top:5px; right:5px; z-index:2;
+  width:22px; height:22px; padding:0; border-radius:999px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:.7rem; line-height:1; opacity:.88;
+}
+.gal-del-btn:hover{ opacity:1; transform:scale(1.08); }
+
+.hero-card{
+  background:
+    radial-gradient(ellipse 600px 300px at 0% 0%, rgba(216,30,58,.14), transparent 65%),
+    var(--black-900) !important;
+  border-color:var(--red-700) !important;
+}
+
+/* ---------- Invoice & QR Card ---------- */
+.invoice-box{
+  background:var(--black-900);
+  border:1px solid var(--line);
+  border-radius:12px;
+  box-shadow:0 12px 32px rgba(0,0,0,.45);
+}
+.qr-card{
+  display:inline-block;
+  background:#ffffff;
+  color:#111111;
+  padding:14px 16px;
+  border-radius:12px;
+  border:2px solid var(--red-600);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+.qr-card svg{
+  width:168px;
+  height:168px;
+  display:block;
+  margin:0 auto;
+}
+
+/* ---------- Status Picker ---------- */
+.status-picker{ display:flex; flex-wrap:wrap; gap:8px; }
+.sp-opt{ cursor:pointer; margin:0; }
+.sp-opt input{ position:absolute; opacity:0; width:0; height:0; }
+.sp-opt .status-badge{ opacity:.48; transition:opacity .2s var(--ease), transform .2s var(--ease); }
+.sp-opt input:checked + .status-badge{
+  opacity:1; transform:scale(1.05);
+  box-shadow:0 0 0 2px var(--red-500);
+}
+
+/* ---------- Preview Grid ---------- */
+.preview-grid{ display:flex; gap:8px; flex-wrap:wrap; }
+.pv{ width:84px; text-align:center; }
+.pv img{ width:84px; height:84px; object-fit:cover; border-radius:8px; border:1px solid var(--red-700); }
+.pv span{ display:block; font-size:.6rem; color:var(--gray-500); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* ---------- Staff & Team Cards ---------- */
+.staff-card, .team-card{ text-align:center; }
+.staff-avatar{
+  width:92px; height:92px; border-radius:50%; object-fit:cover; margin:0 auto .8rem;
+  border:3px solid var(--red-600); box-shadow:0 8px 24px rgba(216,30,58,.35); display:block;
+}
+.staff-avatar-empty, .team-photo-fallback{
+  width:92px; height:92px; border-radius:50%; margin:0 auto .8rem;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:2rem; font-weight:700;
+  background:linear-gradient(135deg, var(--red-600), var(--red-700));
+  color:var(--white); border:3px solid var(--red-500);
+}
+.team-photo-fallback{ width:124px; height:124px; font-size:2.4rem; box-shadow:0 8px 24px rgba(216,30,58,.35); }
+.team-card .role{ color:var(--red-500); font-family:var(--font-display); font-size:.86rem; font-weight:600; }
+
+/* ---------- Modals & Validation ---------- */
+.modal-content{
+  background:var(--black-900);
+  border:1px solid var(--red-700);
+  color:var(--white);
+  border-radius:14px;
+}
+.modal-header{ border-bottom:1px solid var(--line); }
+.modal-footer{ border-top:1px solid var(--line); }
+.btn-close{ filter:invert(1); }
+.is-invalid{ border-color:var(--red-glow) !important; box-shadow:0 0 0 .2rem rgba(255,59,82,.22) !important; }
+.field-error{ color:var(--red-glow); font-size:.75rem; margin-top:.25rem; font-weight:500; }
+.norm-preview{
+  background:var(--black-800); border:1px dashed var(--red-700);
+  border-radius:8px; padding:.4rem .65rem; font-size:.76rem; color:var(--gray-300);
+}
+
+/* ---------- View Toggle (มือถือ / คอมพิวเตอร์) ---------- */
+.view-toggle-wrap{
+  position:fixed; right:14px; bottom:14px; z-index:1080;
+  display:flex; gap:4px; padding:4px;
+  background:var(--black-900); border:1px solid var(--red-700);
+  border-radius:999px; box-shadow:0 8px 24px rgba(0,0,0,.6);
+}
+.view-toggle-option{
+  border:none; background:transparent; color:var(--gray-300);
+  font-family:var(--font-display); font-size:.75rem; font-weight:600;
+  padding:.38rem .72rem; border-radius:999px; cursor:pointer;
+  transition:background .2s var(--ease), color .2s var(--ease);
+}
+.view-toggle-option.active{
+  background:linear-gradient(135deg, var(--red-600), var(--red-700));
+  color:var(--white);
+}
+
+/* force-mobile simulation */
+body.force-mobile{
+  max-width:430px !important; margin:0 auto !important; min-height:100vh;
+  overflow-x:hidden; box-shadow:0 0 60px rgba(0,0,0,.85);
+  border-left:1px solid var(--line); border-right:1px solid var(--line);
+}
+body.force-mobile .row > [class^="col-"],
+body.force-mobile .row > [class*=" col-"]{
+  flex:0 0 100% !important; max-width:100% !important;
+}
+body.force-mobile .plate-lg{ font-size:1.15rem; }
+body.force-mobile .stat-card h3{ font-size:1.3rem; }
+body.force-mobile .kpi-value{ font-size:1.35rem; }
+body.force-mobile .view-toggle-wrap{ right:8px; bottom:8px; }
+
+/* force-desktop */
+body.force-desktop{ min-width:1280px; overflow-x:auto; }
+
+@media print{
+  body, .invoice-box, .table, .card{ background:#fff !important; color:#000 !important; box-shadow:none !important; }
+  .table thead th{ color:#000 !important; border-bottom:2px solid #000 !important; background:#f2f2f2 !important; }
+  .stripe-bar, .no-print, .view-toggle-wrap, .navbar, .demo-banner{ display:none !important; }
+  .text-danger{ color:#b3132b !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="stripe-bar"></div>
+<div id="toastBox" class="toast-box no-print"></div>
+
+<!-- แถบแจ้งโหมด Interactive Demo สำหรับ GitHub Pages -->
+<div class="demo-banner no-print py-1 px-3 text-center small" style="background:var(--black-800); border-bottom:1px solid var(--line); color:var(--gray-300);">
+  <span>⚡ <b>โหมดตัวอย่างออนไลน์ (GitHub Pages Demo)</b> — ข้อมูลทั้งหมดทำงานบนเบราว์เซอร์และบันทึกลงเครื่องอัตโนมัติ</span>
+  <button type="button" onclick="resetDemoData()" class="btn btn-outline-secondary btn-sm py-0 px-2 ms-2" style="font-size:.72rem;">↻ รีเซ็ตข้อมูลตัวอย่าง</button>
+</div>
+
+<!-- Navbar (ซ่อนเมื่ออยู่หน้า Login / Customer Portal / Team Public) -->
+<nav id="mainNav" class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm d-none no-print">
+  <div class="container">
+    <a class="navbar-brand fw-bold" onclick="navigate('vehicles')">🔧 <span id="navShopName">อู่ช่างเบิ้ม</span> Management</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <div id="navLinks" class="d-flex flex-wrap gap-1 my-2 my-lg-0 me-auto"></div>
+      <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+        <span id="navUserBadge" class="pill-role-admin">ADMIN</span>
+        <span id="navUserName" class="small text-muted"></span>
+        <button type="button" onclick="logout()" class="btn btn-outline-secondary btn-sm">ออกจากระบบ</button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- พื้นที่แสดงหน้าหลัก -->
+<main id="appRoot"></main>
+
+<!-- ปุ่มสลับมุมมอง มือถือ / คอมพิวเตอร์ -->
+<div class="view-toggle-wrap no-print">
+  <button type="button" class="view-toggle-option" data-mode="mobile" id="btnViewMobile">📱 มือถือ</button>
+  <button type="button" class="view-toggle-option" data-mode="desktop" id="btnViewDesktop">💻 คอมพิวเตอร์</button>
+</div>
+
+<!-- Modal: ดูรูปขนาดเต็ม -->
+<div class="modal fade" id="photoLightbox" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title fw-bold" id="lbCaption">รูปภาพรถ</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body text-center p-2">
+        <img id="lbImg" src="" alt="" style="max-width:100%; max-height:75vh; border-radius:10px;">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ============================================================================
+   1. ข้อมูลเริ่มต้นและค่าคงที่ (จำลอง Database + lib_vehicle.php + lib_payment.php)
+   ============================================================================ */
+const STORAGE_KEY = 'changberm_garage_demo_v2';
+let uploadedDataUrl = null;
+
+const STATUSES = {
+  received:   ['รับรถเข้าระบบ',     'st-received',   10],
+  inspecting: ['กำลังตรวจเช็ก',     'st-inspecting', 20],
+  waiting:    ['รออะไหล่',          'st-waiting',    30],
+  repairing:  ['กำลังซ่อม',          'st-repairing',  55],
+  painting:   ['ทำสี / ตัวถัง',     'st-painting',   65],
+  testing:    ['ทดสอบระบบ',         'st-testing',    75],
+  cleaning:   ['ล้างทำความสะอาด',   'st-cleaning',   85],
+  qc:         ['ตรวจคุณภาพ QC',     'st-qc',         90],
+  done:       ['ซ่อมเสร็จพร้อมรับ', 'st-done',       95],
+  delivered:  ['ส่งมอบแล้ว',        'st-delivered', 100],
+};
+
+// สร้างภาพ SVG รถตัวอย่าง (เพื่อให้แสดงภาพรถได้สวยงามโดยไม่ต้องพึ่งไฟล์ภายนอก)
+function makeCarSvg(label, accent = '#d81e3a', sub = 'NIGHT SHIFT GARAGE') {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#1c1c1f"/>
+        <stop offset="100%" stop-color="#0d0d0f"/>
+      </linearGradient>
+    </defs>
+    <rect width="800" height="500" fill="url(#bg)"/>
+    <g opacity="0.16" fill="${accent}">
+      <polygon points="0,0 60,0 0,60"/>
+      <polygon points="100,0 160,0 0,160 0,100"/>
+      <polygon points="740,500 800,500 800,440"/>
+      <polygon points="640,500 700,500 800,400 800,340"/>
+    </g>
+    <path d="M170 300 L225 225 Q255 195 310 195 L485 195 Q540 195 575 230 L635 280 Q655 295 650 320 L155 320 Q150 308 170 300 Z"
+          fill="#26262b" stroke="${accent}" stroke-width="5"/>
+    <path d="M250 228 L305 205 L475 205 L535 235 L250 235 Z" fill="#121215" stroke="#444" stroke-width="2"/>
+    <circle cx="255" cy="322" r="46" fill="#0a0a0b" stroke="${accent}" stroke-width="6"/>
+    <circle cx="255" cy="322" r="20" fill="#2c2c32"/>
+    <circle cx="555" cy="322" r="46" fill="#0a0a0b" stroke="${accent}" stroke-width="6"/>
+    <circle cx="555" cy="322" r="20" fill="#2c2c32"/>
+    <text x="400" y="95" text-anchor="middle" fill="#f3f1ee" font-family="sans-serif" font-size="34" font-weight="bold">${label}</text>
+    <text x="400" y="425" text-anchor="middle" fill="${accent}" font-family="monospace" font-size="20" letter-spacing="4">${sub}</text>
+  </svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function getDefaultData() {
+  return {
+    settings: {
+      shop_name: 'อู่ช่างเบิ้ม',
+      shop_tagline: 'บริการซ่อมรถยนต์ ดัดแปลง เช็คระยะ ช่วงล่าง เครื่องยนต์',
+      shop_address: '128/4 ถ.พระราม 2 แขวงแสมดำ เขตบางขุนเทียน กรุงเทพฯ 10150',
+      shop_phone: '089-456-7890',
+      shop_tax_id: '0105564012345',
+      bill_note: 'รับประกันงานซ่อม 3 เดือน หรือ 5,000 กม. ขอบคุณที่ใช้บริการอู่ช่างเบิ้มครับ',
+      pp_type: 'phone',
+      pp_id: '0894567890',
+      pp_name: 'อู่ช่างเบิ้ม เซอร์วิส',
+    },
+    vehicles: [
+      {
+        id: 101,
+        plate_raw: 'กช 2135',
+        plate_normalized: 'กช2135',
+        plate_province: 'กรุงเทพมหานคร',
+        brand: 'Honda',
+        model_name: 'Civic FC 1.8 EL',
+        model_year: 2019,
+        color: 'ดำมุก',
+        vin: 'MRHFC1650KP102849',
+        mileage: 84520,
+        customer_name: 'คุณธนากร วงศ์สุวรรณ',
+        customer_phone: '081-234-5678',
+        customer_address: 'ลาดพร้าว 71 กรุงเทพฯ',
+        current_status: 'repairing',
+        progress_percent: 60,
+        received_at: '2026-12-09 09:30',
+        due_at: '2026-12-12 17:00',
+        updated_at: '2026-12-11 14:20',
+        events: [
+          {
+            id: 1,
+            created_at: '2026-12-09 09:30',
+            title: 'รับรถเข้าระบบ',
+            description: 'ลูกค้าแจ้งอาการเบรกมีเสียงดังและแอร์ไม่เย็น ตรวจรับสภาพรอบคันเรียบร้อย',
+            status: 'received',
+            progress_percent: 10,
+            staff_name: 'ช่างเบิ้ม (Admin)',
+            photos: [makeCarSvg('กช 2135 · สภาพวันรับรถ', '#8d8b89', 'CHECK-IN INSPECTION')]
+          },
+          {
+            id: 2,
+            created_at: '2026-12-10 11:15',
+            title: 'ตรวจเช็กช่วงล่างและระบบเบรก',
+            description: 'พบผ้าเบรกหน้าหมด จานเบรกเป็นรอย ต้องเจียรจาน + เปลี่ยนผ้าเบรกหน้า และล้างตู้แอร์เติมน้ำยา R134a',
+            status: 'inspecting',
+            progress_percent: 25,
+            staff_name: 'ช่างเอก (Staff)',
+            photos: []
+          },
+          {
+            id: 3,
+            created_at: '2026-12-11 14:20',
+            title: 'กำลังประกอบชุดเบรกหน้า & ไล่น้ำมันเบรก',
+            description: 'เจียรจานเบรกเสร็จแล้ว กำลังใส่ผ้าเบรก Bendix แท้และตรวจสอบแรงดันน้ำยาแอร์',
+            status: 'repairing',
+            progress_percent: 60,
+            staff_name: 'ช่างเอก (Staff)',
+            photos: [makeCarSvg('กช 2135 · เปลี่ยนผ้าเบรกหน้า', '#d81e3a', 'BRAKE SERVICE IN PROGRESS')]
+          }
+        ],
+        photos: [
+          { id: 11, file: makeCarSvg('กช 2135 · สภาพวันรับรถ', '#8d8b89', 'CHECK-IN'), caption: 'สภาพรถตอนเข้าอู่', created_at: '2026-12-09 09:30', staff_name: 'ช่างเบิ้ม (Admin)' },
+          { id: 12, file: makeCarSvg('กช 2135 · เปลี่ยนผ้าเบรกหน้า', '#d81e3a', 'BRAKE WORK'), caption: 'งานซ่อมชุดเบรกหน้า', created_at: '2026-12-11 14:20', staff_name: 'ช่างเอก (Staff)' }
+        ],
+        items: [
+          { id: 1, item_name: 'ผ้าเบรกหน้า Bendix General CT (Civic FC)', qty: 1, sell_price: 1650, cost_price: 1100, part_id: 1 },
+          { id: 2, item_name: 'เจียรจานเบรกคู่หน้า (ค่าบริการ)', qty: 2, sell_price: 400, cost_price: 100, part_id: null },
+          { id: 3, item_name: 'น้ำมันเบรก DOT 4 (1 ลิตร)', qty: 1, sell_price: 380, cost_price: 220, part_id: 4 },
+          { id: 4, item_name: 'ล้างแอร์แบบไม่ถอดตู้ + เติมน้ำยาแอร์', qty: 1, sell_price: 1200, cost_price: 350, part_id: null }
+        ],
+        payments: [
+          { id: 501, ref_code: 'QR-2612-0101', amount: 1500, method: 'qr', status: 'paid', created_at: '2026-12-10 15:00', paid_at: '2026-12-10 15:06', note: 'มัดจำค่าอะไหล่' }
+        ]
+      },
+      {
+        id: 102,
+        plate_raw: '1กก 9999',
+        plate_normalized: '1กก9999',
+        plate_province: 'กรุงเทพมหานคร',
+        brand: 'Toyota',
+        model_name: 'Fortuner Legender 2.8',
+        model_year: 2022,
+        color: 'ขาวมุกหลังคาดำ',
+        vin: 'MROKA3FS001928374',
+        mileage: 61200,
+        customer_name: 'คุณปิยะนุช เจริญกิจ',
+        customer_phone: '089-888-7766',
+        customer_address: 'บางนา-ตราด กม.12 สมุทรปราการ',
+        current_status: 'done',
+        progress_percent: 95,
+        received_at: '2026-12-10 08:45',
+        due_at: '2026-12-11 18:00',
+        updated_at: '2026-12-11 16:40',
+        events: [
+          {
+            id: 4,
+            created_at: '2026-12-10 08:45',
+            title: 'รับรถเข้าระบบ',
+            description: 'เช็กระยะ 60,000 กม. เปลี่ยนถ่ายน้ำมันเครื่องสังเคราะห์แท้ + กรองอากาศ',
+            status: 'received',
+            progress_percent: 10,
+            staff_name: 'ช่างเบิ้ม (Admin)',
+            photos: [makeCarSvg('1กก 9999 · Fortuner Legender', '#6ec8d8', '60,000 KM MAINTENANCE')]
+          },
+          {
+            id: 5,
+            created_at: '2026-12-11 16:40',
+            title: 'ตรวจคุณภาพ QC และล้างรถเสร็จพร้อมส่งมอบ',
+            description: 'ทดสอบวิ่งและตรวจเช็กจุดรั่วซึมเรียบร้อย พร้อมให้ลูกค้ามารับรถและชำระส่วนที่เหลือ',
+            status: 'done',
+            progress_percent: 95,
+            staff_name: 'ช่างเบิ้ม (Admin)',
+            photos: [makeCarSvg('1กก 9999 · ซ่อมเสร็จพร้อมรับ', '#5fd58a', 'READY FOR PICKUP')]
+          }
+        ],
+        photos: [
+          { id: 21, file: makeCarSvg('1กก 9999 · ซ่อมเสร็จพร้อมรับ', '#5fd58a', 'READY FOR PICKUP'), caption: 'ตรวจ QC เสร็จสมบูรณ์', created_at: '2026-12-11 16:40', staff_name: 'ช่างเบิ้ม (Admin)' }
+        ],
+        items: [
+          { id: 5, item_name: 'น้ำมันเครื่องสังเคราะห์แท้ 5W-30 (7 ลิตร)', qty: 1, sell_price: 2450, cost_price: 1750, part_id: 2 },
+          { id: 6, item_name: 'ไส้กรองน้ำมันเครื่องแท้ Toyota', qty: 1, sell_price: 350, cost_price: 190, part_id: 3 },
+          { id: 7, item_name: 'ค่าแรงเช็กระยะ 60,000 กม. 24 รายการ', qty: 1, sell_price: 800, cost_price: 0, part_id: null }
+        ],
+        payments: [
+          { id: 502, ref_code: 'QR-2612-0102', amount: 3600, method: 'qr', status: 'pending', created_at: '2026-12-11 16:45', paid_at: null, note: 'ยอดชำระเต็มจำนวนก่อนรับรถ' }
+        ]
+      },
+      {
+        id: 103,
+        plate_raw: 'ขต 7412',
+        plate_normalized: 'ขต7412',
+        plate_province: 'ชลบุรี',
+        brand: 'Isuzu',
+        model_name: 'D-Max Hi-Lander 1.9',
+        model_year: 2020,
+        color: 'เทาแลมโบ',
+        vin: 'MP1TFR87JLT049182',
+        mileage: 112400,
+        customer_name: 'คุณสมชาย รัตนไพศาล',
+        customer_phone: '086-555-1122',
+        customer_address: 'ศรีราชา ชลบุรี',
+        current_status: 'waiting',
+        progress_percent: 30,
+        received_at: '2026-12-10 13:10',
+        due_at: '2026-12-14 17:00',
+        updated_at: '2026-12-11 10:05',
+        events: [
+          {
+            id: 6,
+            created_at: '2026-12-10 13:10',
+            title: 'รับรถเข้าระบบ',
+            description: 'อาการคลัตช์ลื่น เข้าเกียร์ยาก',
+            status: 'received',
+            progress_percent: 10,
+            staff_name: 'ช่างเอก (Staff)',
+            photos: []
+          },
+          {
+            id: 7,
+            created_at: '2026-12-11 10:05',
+            title: 'รอชุดแผ่นคลัตช์ + หวีคลัตช์แท้ศูนย์',
+            description: 'ยกเกียร์ลงตรวจเช็กแล้ว สั่งชุดคลัตช์แท้จากศูนย์ คาดว่าของเข้าพรุ่งนี้เช้า',
+            status: 'waiting',
+            progress_percent: 30,
+            staff_name: 'ช่างเบิ้ม (Admin)',
+            photos: [makeCarSvg('ขต 7412 · รอชุดคลัตช์', '#e8b64a', 'WAITING FOR PARTS')]
+          }
+        ],
+        photos: [
+          { id: 31, file: makeCarSvg('ขต 7412 · รอชุดคลัตช์', '#e8b64a', 'WAITING FOR PARTS'), caption: 'ถอดชุดเกียร์รออะไหล่', created_at: '2026-12-11 10:05', staff_name: 'ช่างเบิ้ม (Admin)' }
+        ],
+        items: [
+          { id: 8, item_name: 'ชุดแผ่นคลัตช์ + หวีคลัตช์ + ลูกปืนกดคลัตช์', qty: 1, sell_price: 5400, cost_price: 4100, part_id: null },
+          { id: 9, item_name: 'ค่าแรงยกเกียร์เปลี่ยนชุดคลัตช์', qty: 1, sell_price: 2200, cost_price: 500, part_id: null }
+        ],
+        payments: []
+      },
+      {
+        id: 104,
+        plate_raw: '4กข 808',
+        plate_normalized: '4กข808',
+        plate_province: 'กรุงเทพมหานคร',
+        brand: 'Mazda',
+        model_name: 'Mazda 2 Skyactiv-G',
+        model_year: 2021,
+        color: 'แดง Soul Red',
+        vin: 'MM8DJ2H7A0W391022',
+        mileage: 48900,
+        customer_name: 'คุณณัฐวดี ศรีสวัสดิ์',
+        customer_phone: '092-333-4499',
+        customer_address: 'พระราม 3 กรุงเทพฯ',
+        current_status: 'qc',
+        progress_percent: 90,
+        received_at: '2026-12-11 09:00',
+        due_at: '2026-12-11 18:00',
+        updated_at: '2026-12-11 17:10',
+        events: [
+          {
+            id: 8,
+            created_at: '2026-12-11 09:00',
+            title: 'รับรถเข้าระบบ',
+            description: 'เปลี่ยนแบตเตอรี่และเช็กระบบไฟชาร์จ',
+            status: 'received',
+            progress_percent: 10,
+            staff_name: 'ช่างเอก (Staff)',
+            photos: []
+          },
+          {
+            id: 9,
+            created_at: '2026-12-11 17:10',
+            title: 'กำลังตรวจคุณภาพ QC ระบบไฟและไดชาร์จ',
+            description: 'เปลี่ยนแบตเตอรี่ Q-85 รองรับ i-Stop และรีเซ็ตค่า ECU เรียบร้อย',
+            status: 'qc',
+            progress_percent: 90,
+            staff_name: 'ช่างเบิ้ม (Admin)',
+            photos: []
+          }
+        ],
+        photos: [],
+        items: [
+          { id: 10, item_name: 'แบตเตอรี่ GS Q-85 EFB (รองรับ i-Stop)', qty: 1, sell_price: 3400, cost_price: 2550, part_id: 5 }
+        ],
+        payments: []
+      }
+    ],
+    parts: [
+      { id: 1, part_code: 'BRK-001', part_name: 'ผ้าเบรกหน้า Bendix General CT (Civic FC)', category: 'ระบบเบรก', stock_qty: 6, min_qty: 3, cost_price: 1100, sell_price: 1650 },
+      { id: 2, part_code: 'OIL-5W30', part_name: 'น้ำมันเครื่องสังเคราะห์แท้ 5W-30 (แกลลอน 7L)', category: 'ของเหลว', stock_qty: 12, min_qty: 4, cost_price: 1750, sell_price: 2450 },
+      { id: 3, part_code: 'FLT-TY01', part_name: 'ไส้กรองน้ำมันเครื่องแท้ Toyota', category: 'ไส้กรอง', stock_qty: 2, min_qty: 5, cost_price: 190, sell_price: 350 },
+      { id: 4, part_code: 'OIL-DOT4', part_name: 'น้ำมันเบรก DOT 4 (1 ลิตร)', category: 'ของเหลว', stock_qty: 8, min_qty: 3, cost_price: 220, sell_price: 380 },
+      { id: 5, part_code: 'BAT-Q85', part_name: 'แบตเตอรี่ GS Q-85 EFB (i-Stop)', category: 'ระบบไฟ', stock_qty: 1, min_qty: 3, cost_price: 2550, sell_price: 3400 },
+      { id: 6, part_code: 'WIP-2418', part_name: 'ใบปัดน้ำฝนซิลิโคน 24/18 นิ้ว', category: 'ตัวถัง', stock_qty: 14, min_qty: 4, cost_price: 240, sell_price: 450 }
+    ],
+    closed_jobs: [
+      {
+        id: 901,
+        closed_at: '2026-12-08 17:30',
+        plate: '3กฒ 5120',
+        customer_name: 'คุณวิชัย มั่นคง',
+        brand: 'Toyota',
+        model: 'Yaris Ativ',
+        color: 'เงิน',
+        mileage: 52300,
+        items_summary: 'น้ำมันเครื่องสังเคราะห์แท้ 5W-30 x1, ไส้กรองน้ำมันเครื่องแท้ Toyota x1',
+        closed_by: 'ช่างเบิ้ม (Admin)',
+        total_income: 2800,
+        total_cost: 1940,
+        total_profit: 860
+      },
+      {
+        id: 902,
+        closed_at: '2026-12-07 16:15',
+        plate: 'ญฮ 1889',
+        customer_name: 'คุณกิตติพงษ์ ทองดี',
+        brand: 'Honda',
+        model: 'City Turbo',
+        color: 'ขาว',
+        mileage: 38900,
+        items_summary: 'ผ้าเบรกหน้า Bendix x1, น้ำมันเบรก DOT 4 x1, ค่าบริการเจียรจาน x2',
+        closed_by: 'ช่างเบิ้ม (Admin)',
+        total_income: 2830,
+        total_cost: 1520,
+        total_profit: 1310
+      },
+      {
+        id: 903,
+        closed_at: '2026-12-05 18:00',
+        plate: 'บธ 4421',
+        customer_name: 'คุณสุรีย์พร ใจดี',
+        brand: 'Mitsubishi',
+        model: 'Xpander',
+        color: 'ดำ',
+        mileage: 74100,
+        items_summary: 'แบตเตอรี่ GS Q-85 x1, ล้างแอร์ + เติมน้ำยาแอร์ x1',
+        closed_by: 'ช่างเอก (Staff)',
+        total_income: 4600,
+        total_cost: 2900,
+        total_profit: 1700
+      }
+    ],
+    parts_usage: [
+      { used_at: '2026-12-11 14:20', part_code: 'BRK-001', item_name: 'ผ้าเบรกหน้า Bendix General CT (Civic FC)', qty: 1, plate: 'กช 2135', status: 'กำลังซ่อม' },
+      { used_at: '2026-12-11 14:20', part_code: 'OIL-DOT4', item_name: 'น้ำมันเบรก DOT 4 (1 ลิตร)', qty: 1, plate: 'กช 2135', status: 'กำลังซ่อม' },
+      { used_at: '2026-12-11 11:30', part_code: 'OIL-5W30', item_name: 'น้ำมันเครื่องสังเคราะห์แท้ 5W-30', qty: 1, plate: '1กก 9999', status: 'กำลังซ่อม' },
+      { used_at: '2026-12-11 11:30', part_code: 'FLT-TY01', item_name: 'ไส้กรองน้ำมันเครื่องแท้ Toyota', qty: 1, plate: '1กก 9999', status: 'กำลังซ่อม' },
+      { used_at: '2026-12-08 17:10', part_code: 'OIL-5W30', item_name: 'น้ำมันเครื่องสังเคราะห์แท้ 5W-30', qty: 1, plate: '3กฒ 5120', status: 'ปิดงานแล้ว' }
+    ],
+    staff: [
+      { user_id: 1, username: 'admin', name: 'สมศักดิ์ ศรีสวัสดิ์ (ช่างเบิ้ม)', role: 'admin', phone: '089-456-7890', id_card: '1100800948271', address: '128/4 ถ.พระราม 2 กรุงเทพฯ', is_active: 1 },
+      { user_id: 2, username: 'staff', name: 'เอกชัย พงษ์พานิช (ช่างเอก)', role: 'staff', phone: '084-112-3344', id_card: '1209700481925', address: '45/9 ซ.เอกชัย 32 กรุงเทพฯ', is_active: 1 },
+      { user_id: 3, username: 'mek', name: 'เมฆินทร์ ใจกล้า (ช่างเมฆ)', role: 'staff', phone: '087-990-2211', id_card: '1101402194832', address: '89 หมู่ 3 บางบอน กรุงเทพฯ', is_active: 1 }
+    ],
+    team_members: [
+      { id: 1, name: 'นายพิชญุตม์ พัฒนากิจ', role: 'หัวหน้าทีม & Full-Stack Developer', category: 'ทีมพัฒนาระบบ' },
+      { id: 2, name: 'นางสาวกัญญารัตน์ วงศ์เจริญ', role: 'UI/UX Designer & Frontend', category: 'ทีมพัฒนาระบบ' },
+      { id: 3, name: 'นายธนกฤต สุขสมบูรณ์', role: 'Database & Security Architecture', category: 'ฐานข้อมูลและความปลอดภัย' },
+      { id: 4, name: 'ช่างเบิ้ม (สมศักดิ์ ศรีสวัสดิ์)', role: 'ที่ปรึกษากระบวนการงานซ่อมและอะไหล่', category: 'ฝ่ายปฏิบัติการอู่' },
+      { id: 5, name: 'ช่างเอก (เอกชัย พงษ์พานิช)', role: 'หัวหน้าช่างช่วงล่างและระบบเบรก', category: 'ฝ่ายปฏิบัติการอู่' }
+    ],
+    audit_logs: [
+      { time: '2026-12-11 16:45', user: 'ช่างเบิ้ม (Admin)', action: 'สร้าง QR พร้อมเพย์ ฿3,600.00 สำหรับรถ 1กก 9999' },
+      { time: '2026-12-11 14:20', user: 'ช่างเอก (Staff)', action: 'อัปเดตสถานะรถ กช 2135 เป็น "กำลังซ่อม" (60%)' },
+      { time: '2026-12-10 15:06', user: 'ช่างเบิ้ม (Admin)', action: 'ยืนยันรับเงิน QR ฿1,500.00 (Ref: QR-2612-0101)' }
+    ]
+  };
+}
+
+let DB = loadDB();
+let SESSION = {
+  role: null,        // null | 'customer' | 'staff' | 'admin'
+  user_name: '',
+  customer_vehicle_id: null,
+  page: 'login',     // 'login' | 'customer_portal' | 'vehicles' | 'vehicle_detail' | 'invoice' | 'repair_history' | 'payments' | 'parts_stock' | 'reports' | 'staff_manage' | 'settings' | 'team'
+  selected_vehicle_id: 101,
+  revealed_ids: {},
+  veh_sort: 'latest',
+  report_period: 'daily',
+  report_date: '2026-12-11',
+  team_cat: 'ทั้งหมด'
+};
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  const fresh = getDefaultData();
+  saveDB(fresh);
+  return fresh;
+}
+function saveDB(data = DB) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+function resetDemoData() {
+  DB = getDefaultData();
+  saveDB(DB);
+  SESSION.revealed_ids = {};
+  toast('คืนค่าข้อมูลตัวอย่างเริ่มต้นเรียบร้อยแล้ว', 'ok');
+  render();
+}
+
+/* ============================================================================
+   2. Helper Utilities
+   ============================================================================ */
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function normPlate(s) {
+  return String(s ?? '').replace(/[\s\-\.\_\/]+/g, '').toUpperCase();
+}
+function fmtMoney(n) {
+  return Number(n || 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function maskIdCard(id) {
+  const clean = String(id || '').replace(/\D/g, '');
+  if (clean.length < 4) return '-';
+  return '*********' + clean.slice(-4);
+}
+function nowStr() {
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+// ตรวจสอบความถูกต้องของเลขบัตรประชาชนไทย 13 หลักตามสูตร Checksum
+function isValidThaiId(idRaw) {
+  const digits = String(idRaw || '').replace(/\D/g, '');
+  if (digits.length !== 13) return false;
+  let sum = 0;
+  for (let i = 0; i < 12; i++) {
+    sum += Number(digits[i]) * (13 - i);
+  }
+  const check = (11 - (sum % 11)) % 10;
+  return check === Number(digits[12]);
+}
+function toast(msg, type = 'info') {
+  const box = document.getElementById('toastBox');
+  const el = document.createElement('div');
+  el.className = 'toast-msg ' + (type === 'ok' ? 'ok' : '');
+  el.textContent = msg;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 3200);
+}
+function openLightbox(src, caption) {
+  document.getElementById('lbImg').src = src;
+  document.getElementById('lbCaption').textContent = caption || 'รูปภาพรถ';
+  new bootstrap.Modal(document.getElementById('photoLightbox')).show();
+}
+function calcBill(v) {
+  const subtotal = (v.items || []).reduce((s, it) => s + (Number(it.sell_price) * Number(it.qty)), 0);
+  const cost = (v.items || []).reduce((s, it) => s + (Number(it.cost_price) * Number(it.qty)), 0);
+  const paid = (v.payments || []).filter(p => p.status === 'paid').reduce((s, p) => s + Number(p.amount), 0);
+  const balance = Math.max(0, subtotal - paid);
+  return { subtotal, cost, profit: subtotal - cost, paid, balance };
+}
+
+function previewProgPhoto(input) {
+  const previewEl = document.getElementById('progPhotoPreview');
+  uploadedDataUrl = null;
+  if (!previewEl) return;
+  const file = input.files && input.files[0];
+  if (!file) {
+    previewEl.innerHTML = '';
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    uploadedDataUrl = evt.target.result;
+    previewEl.innerHTML = `<div class="pv"><img src="${uploadedDataUrl}" alt=""><span>${esc(file.name)}</span></div>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+// สร้าง PromptPay EMVCo Payload สำหรับเรนเดอร์ QR Code จริง
+function buildPromptPayPayload(ppId, amount) {
+  const digits = String(ppId || '0894567890').replace(/\D/g, '');
+  let target = digits;
+  if (digits.length === 10 && digits.startsWith('0')) {
+    target = '0066' + digits.slice(1);
+  }
+  const tag = (id, val) => id + String(val.length).padStart(2, '0') + val;
+  const subTag = digits.length >= 13 ? '02' : '01';
+  const merchant = tag('00', 'A000000677010111') + tag(subTag, target);
+  let payload = tag('00', '01') + tag('01', amount > 0 ? '12' : '11') + tag('29', merchant) + tag('53', '764') + tag('58', 'TH');
+  if (amount > 0) payload += tag('54', Number(amount).toFixed(2));
+  payload += '6304';
+  // CRC16-CCITT
+  let crc = 0xFFFF;
+  for (let i = 0; i < payload.length; i++) {
+    crc ^= payload.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+  }
+  return payload + (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+}
+
+function renderQrSvg(payload) {
+  if (typeof qrcode === 'undefined') return '<div class="p-3 text-dark small">QR Ready</div>';
+  const qr = qrcode(0, 'M');
+  qr.addData(payload);
+  qr.make();
+  return qr.createSvgTag({ scalable: true, margin: 1 });
+}
+
+/* ============================================================================
+   3. การนำทางและสิทธิ์การเข้าถึง (Navigation & Auth)
+   ============================================================================ */
+function navigate(page, extra = {}) {
+  Object.assign(SESSION, extra);
+  SESSION.page = page;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  render();
+}
+
+function loginStaff(username, password) {
+  const u = username.trim().toLowerCase();
+  const p = password.trim();
+  if (u === 'admin' && p === 'admin1234') {
+    SESSION.role = 'admin';
+    SESSION.user_name = 'ช่างเบิ้ม (Admin)';
+    toast('เข้าสู่ระบบผู้ดูแลระบบ (ADMIN) สำเร็จ', 'ok');
+    navigate('vehicles');
+    return;
+  }
+  if (u === 'staff' && p === 'staff1234') {
+    SESSION.role = 'staff';
+    SESSION.user_name = 'ช่างเอก (Staff)';
+    toast('เข้าสู่ระบบช่างซ่อม (STAFF) สำเร็จ', 'ok');
+    navigate('vehicles');
+    return;
+  }
+  const found = DB.staff.find(s => s.username.toLowerCase() === u && s.is_active);
+  if (found && p.length >= 4) {
+    SESSION.role = found.role;
+    SESSION.user_name = found.name;
+    toast(`ยินดีต้อนรับ ${found.name}`, 'ok');
+    navigate('vehicles');
+    return;
+  }
+  toast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง (ลองใช้ admin / admin1234)');
+}
+
+function loginCustomer(plateInput) {
+  const n = normPlate(plateInput);
+  if (!n) { toast('กรุณากรอกเลขทะเบียนรถ'); return; }
+  const v = DB.vehicles.find(x => x.plate_normalized.includes(n) || n.includes(x.plate_normalized) || String(x.id) === n);
+  if (!v) {
+    toast('ไม่พบทะเบียนรถนี้ในระบบ (ลองกรอก: กช 2135 หรือ 1กก 9999)');
+    return;
+  }
+  SESSION.role = 'customer';
+  SESSION.customer_vehicle_id = v.id;
+  navigate('customer_portal');
+}
+
+function logout() {
+  SESSION.role = null;
+  SESSION.user_name = '';
+  SESSION.customer_vehicle_id = null;
+  navigate('login');
+}
+
+function updateNavbar() {
+  const nav = document.getElementById('mainNav');
+  const linksEl = document.getElementById('navLinks');
+  document.getElementById('navShopName').textContent = DB.settings.shop_name;
+
+  if (SESSION.role !== 'admin' && SESSION.role !== 'staff') {
+    nav.classList.add('d-none');
+    return;
+  }
+  nav.classList.remove('d-none');
+
+  const isAdmin = SESSION.role === 'admin';
+  const badge = document.getElementById('navUserBadge');
+  badge.className = isAdmin ? 'pill-role-admin' : 'pill-role-staff';
+  badge.textContent = isAdmin ? 'ADMIN' : 'STAFF';
+  document.getElementById('navUserName').textContent = SESSION.user_name;
+
+  const menus = [
+    { id: 'vehicles',       label: '🚗 ติดตามรถ',          roles: ['admin', 'staff'], activeOn: ['vehicles', 'vehicle_detail', 'invoice'] },
+    { id: 'repair_history', label: '🛠️ ประวัติการซ่อม',    roles: ['admin', 'staff'] },
+    { id: 'payments',       label: '💳 การชำระเงิน & QR',  roles: ['admin', 'staff'] },
+    { id: 'parts_stock',    label: '📦 สต็อกอะไหล่',        roles: ['admin', 'staff'] },
+    { id: 'reports',        label: '📊 สรุปรายรับ',         roles: ['admin'] },
+    { id: 'staff_manage',   label: '👥 พนักงาน',            roles: ['admin'] },
+    { id: 'settings',       label: '⚙️ ตั้งค่าร้าน',        roles: ['admin'] },
+    { id: 'team',           label: '🏆 ทีมผู้จัดทำ',       roles: ['admin', 'staff'] },
+  ];
+
+  linksEl.innerHTML = menus
+    .filter(m => m.roles.includes(SESSION.role))
+    .map(m => {
+      const isAct = m.id === SESSION.page || (m.activeOn && m.activeOn.includes(SESSION.page));
+      return `<button type="button" class="nav-menu-btn ${isAct ? 'active' : ''}" onclick="navigate('${m.id}')">${m.label}</button>`;
+    }).join('');
+}
+
+/* ============================================================================
+   4. หน้าต่าง ๆ (Views)
+   ============================================================================ */
+
+// -------------------- 4.1 หน้าเข้าสู่ระบบ (index.php) --------------------
+function renderLogin() {
+  return `
+  <div class="container my-5" style="max-width:480px;">
+    <div class="text-center mb-4 fade-up">
+      <div class="d-inline-block px-3 py-1 rounded-pill mb-2 small fw-bold" style="background:rgba(216,30,58,.15); border:1px solid var(--red-700); color:var(--red-glow);">
+        NIGHT SHIFT GARAGE SYSTEM
+      </div>
+      <h2 class="fw-bold mb-1" style="color:var(--white)">🔧 ${esc(DB.settings.shop_name)}</h2>
+      <p class="text-muted small mb-0">${esc(DB.settings.shop_tagline)}</p>
+    </div>
+
+    <div class="card p-4 fade-up">
+      <ul class="nav nav-pills nav-justified mb-4" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabCustomer" type="button">🚗 สำหรับลูกค้า</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabStaff" type="button">🔐 สำหรับพนักงาน</button>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+        <!-- แท็บลูกค้า -->
+        <div class="tab-pane fade show active" id="tabCustomer">
+          <form onsubmit="event.preventDefault(); loginCustomer(document.getElementById('custPlateInput').value);">
+            <label class="form-label">ตรวจสอบสถานะงานซ่อมด้วยเลขทะเบียนรถ หรือเลขงาน (Job ID)</label>
+            <input type="text" id="custPlateInput" class="form-control form-control-lg font-monospace text-center mb-3"
+                   placeholder="เช่น กช 2135 หรือ 101" value="กช 2135" required>
+            <button type="submit" class="btn btn-danger w-100 py-2 fw-bold">🔍 เช็กสถานะรถและบิลชำระเงิน</button>
+          </form>
+          <div class="mt-3 pt-3 border-top" style="border-color:var(--line)!important;">
+            <div class="small text-muted mb-2">ทะเบียน/เลขงานตัวอย่างในระบบ (คลิกเพื่อทดสอบ):</div>
+            <div class="d-flex flex-wrap gap-1">
+              ${DB.vehicles.map(v => `
+                <button type="button" class="btn btn-outline-secondary btn-sm font-monospace"
+                        onclick="loginCustomer('${esc(v.plate_raw)}')">${esc(v.plate_raw)} (#${v.id})</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- แท็บพนักงาน -->
+        <div class="tab-pane fade" id="tabStaff">
+          <form onsubmit="event.preventDefault(); loginStaff(document.getElementById('staffUser').value, document.getElementById('staffPass').value);">
+            <div class="mb-3">
+              <label class="form-label">ชื่อผู้ใช้ (Username)</label>
+              <input type="text" id="staffUser" class="form-control" placeholder="admin หรือ staff" value="admin" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">รหัสผ่าน (Password)</label>
+              <input type="password" id="staffPass" class="form-control" placeholder="••••••••" value="admin1234" required>
+            </div>
+            <button type="submit" class="btn btn-danger w-100 py-2 fw-bold btn-pulse">เข้าสู่ระบบพนักงาน</button>
+          </form>
+          <div class="mt-3 pt-3 border-top" style="border-color:var(--line)!important;">
+            <div class="small text-muted mb-2">สลับสิทธิ์ทดลองใช้งานด่วน:</div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-danger btn-sm flex-fill"
+                      onclick="loginStaff('admin','admin1234')">👑 Admin (เห็นการเงินทั้งหมด)</button>
+              <button type="button" class="btn btn-secondary btn-sm flex-fill"
+                      onclick="loginStaff('staff','staff1234')">🛠️ Staff (ซ่อนต้นทุน/กำไร)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center mt-4 fade-up">
+      <button type="button" onclick="navigate('team')" class="btn btn-outline-secondary btn-sm">👥 ทีมงานผู้จัดทำระบบ</button>
+    </div>
+  </div>`;
+}
+
+// -------------------- 4.2 หน้าลูกค้าเช็กสถานะรถ (customer_dashboard.php) --------------------
+function renderCustomerPortal() {
+  const v = DB.vehicles.find(x => x.id === SESSION.customer_vehicle_id) || DB.vehicles[0];
+  const st = STATUSES[v.current_status] || STATUSES.received;
+  const bill = calcBill(v);
+  const pendingQr = (v.payments || []).find(p => p.status === 'pending');
+
+  return `
+  <nav class="navbar navbar-dark bg-dark shadow-sm no-print">
+    <div class="container">
+      <span class="navbar-brand fw-bold">🔧 ${esc(DB.settings.shop_name)} · ติดตามสถานะรถ</span>
+      <button type="button" onclick="logout()" class="btn btn-outline-secondary btn-sm">⬅ ออกจากหน้านี้</button>
+    </div>
+  </nav>
+
+  <div class="container my-4" style="max-width:920px;">
+    <!-- Hero Card -->
+    <div class="card hero-card p-4 mb-3 fade-up">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+          <div class="plate-tag plate-lg">${esc(v.plate_raw)}</div>
+          <span class="text-muted small ms-2">${esc(v.plate_province)}</span>
+          <h5 class="fw-bold mt-2 mb-1" style="color:var(--white)">${esc(v.brand)} ${esc(v.model_name)} (${esc(v.color)})</h5>
+          <div class="small text-muted">เจ้าของรถ: ${esc(v.customer_name)} · กำหนดส่งคืน: ${esc(v.due_at || '-')}</div>
+        </div>
+        <div class="text-md-end">
+          <span class="status-badge status-lg ${st[1]}">${esc(st[0])}</span>
+          <div class="mt-3" style="min-width:220px;">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-muted">ความคืบหน้างานซ่อม</span>
+              <span class="fw-bold" style="color:var(--red-glow)">${v.progress_percent}%</span>
+            </div>
+            <div class="progress-track progress-lg"><div class="progress-fill" style="width:${v.progress_percent}%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- Timeline -->
+      <div class="col-12 col-lg-7">
+        <div class="card p-4 fade-up">
+          <h6 class="fw-bold mb-3" style="color:var(--white)">🕒 ไทม์ไลน์การทำงานของช่าง</h6>
+          <div class="timeline">
+            ${v.events.map(ev => {
+              const est = STATUSES[ev.status] || STATUSES.received;
+              return `
+              <div class="tl-item">
+                <div class="tl-dot ${est[1]}"></div>
+                <div class="tl-time">${esc(ev.created_at)}</div>
+                <div class="tl-title">${esc(ev.title)}</div>
+                ${ev.description ? `<div class="tl-desc">${esc(ev.description)}</div>` : ''}
+                <span class="status-badge status-sm ${est[1]}">${esc(est[0])}</span>
+                ${ev.photos && ev.photos.length ? `
+                  <div class="tl-photos">
+                    ${ev.photos.map(src => `<img src="${src}" onclick="openLightbox('${src}','${esc(ev.title)}')" alt="">`).join('')}
+                  </div>` : ''}
+                <div class="tl-by">อัปเดตโดย: ${esc(ev.staff_name)}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- สรุปค่าใช้จ่ายและ QR ชำระเงิน -->
+      <div class="col-12 col-lg-5">
+        <div class="card p-4 fade-up">
+          <h6 class="fw-bold mb-3" style="color:var(--white)">🧾 รายการซ่อมและชำระเงิน</h6>
+          <div class="table-responsive">
+            <table class="table table-sm small mb-2">
+              <thead><tr><th>รายการ</th><th class="text-end">รวม</th></tr></thead>
+              <tbody>
+                ${v.items.map(it => `
+                  <tr>
+                    <td>${esc(it.item_name)} <span class="text-muted">x${it.qty}</span></td>
+                    <td class="text-end font-monospace">฿${fmtMoney(it.sell_price * it.qty)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+              <tfoot>
+                <tr><td class="text-muted">ยอดรวมทั้งหมด</td><td class="text-end font-monospace fw-bold">฿${fmtMoney(bill.subtotal)}</td></tr>
+                <tr><td class="text-success">ชำระแล้ว</td><td class="text-end font-monospace text-success">฿${fmtMoney(bill.paid)}</td></tr>
+                <tr class="total-row"><td class="fw-bold">ยอดค้างชำระ</td><td class="text-end font-monospace fw-bold text-danger">฿${fmtMoney(bill.balance)}</td></tr>
+              </tfoot>
+            </table>
+          </div>
+
+          ${pendingQr ? `
+            <div class="text-center p-3 mt-2 rounded-3" style="background:var(--black-800); border:1px solid var(--red-700);">
+              <div class="small fw-bold mb-2" style="color:var(--red-glow)">📲 สแกน QR พร้อมเพย์เพื่อชำระเงิน</div>
+              <div class="qr-card mb-2">
+                ${renderQrSvg(buildPromptPayPayload(DB.settings.pp_id, pendingQr.amount))}
+                <div class="fw-bold mt-1 font-monospace" style="font-size:1.05rem;">฿${fmtMoney(pendingQr.amount)}</div>
+                <div class="text-muted" style="font-size:.72rem;">${esc(DB.settings.pp_name)} (${esc(DB.settings.pp_id)})</div>
+              </div>
+              <div class="small text-muted">รหัสอ้างอิง: <span class="font-monospace">${esc(pendingQr.ref_code)}</span></div>
+            </div>
+          ` : (bill.balance > 0 ? `
+            <div class="alert alert-secondary small py-2 mb-0 mt-2">
+              มียอดค้างชำระ <b>฿${fmtMoney(bill.balance)}</b> กรุณาติดต่อเจ้าหน้าที่หน้าเคาน์เตอร์เพื่อออก QR ชำระเงิน
+            </div>
+          ` : `
+            <div class="alert alert-success small py-2 mb-0 mt-2">
+              ✅ ชำระค่าบริการครบถ้วนเรียบร้อยแล้ว ขอบคุณครับ
+            </div>
+          `)}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// -------------------- 4.3 หน้ารายการรถ (vehicles.php) --------------------
+function renderVehicles() {
+  const q = (SESSION.veh_q || '').trim();
+  const fstat = SESSION.veh_status || '';
+  const fsort = SESSION.veh_sort || 'latest';
+  const nq = normPlate(q);
+
+  let filtered = DB.vehicles.filter(v => {
+    if (fstat && v.current_status !== fstat) return false;
+    if (!q) return true;
+    return v.plate_normalized.includes(nq)
+      || v.plate_raw.toLowerCase().includes(q.toLowerCase())
+      || v.customer_name.toLowerCase().includes(q.toLowerCase())
+      || v.customer_phone.includes(q)
+      || v.brand.toLowerCase().includes(q.toLowerCase())
+      || v.model_name.toLowerCase().includes(q.toLowerCase())
+      || String(v.id) === q;
+  });
+
+  if (fsort === 'progress_desc') filtered = [...filtered].sort((a,b) => b.progress_percent - a.progress_percent);
+  else if (fsort === 'progress_asc') filtered = [...filtered].sort((a,b) => a.progress_percent - b.progress_percent);
+  else if (fsort === 'plate') filtered = [...filtered].sort((a,b) => a.plate_raw.localeCompare(b.plate_raw, 'th'));
+  else filtered = [...filtered].sort((a,b) => b.updated_at.localeCompare(a.updated_at)).reverse();
+
+  const total = DB.vehicles.length;
+  const active = DB.vehicles.filter(v => ['repairing','painting','testing','cleaning','inspecting'].includes(v.current_status)).length;
+  const waiting = DB.vehicles.filter(v => v.current_status === 'waiting').length;
+  const qc = DB.vehicles.filter(v => v.current_status === 'qc').length;
+  const done = DB.vehicles.filter(v => ['done','delivered'].includes(v.current_status)).length;
+
+  return `
+  <div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <h4 class="fw-bold mb-0" style="color:var(--white)">🚗 รายการรถในระบบ</h4>
+      <button type="button" class="btn btn-danger btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#newVehicleModal">➕ เพิ่มรถเข้าระบบ</button>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-2 mb-3 stagger">
+      <div class="col-6 col-lg"><div class="kpi"><span class="kpi-label">รถทั้งหมด</span><span class="kpi-value">${total}</span></div></div>
+      <div class="col-6 col-lg"><div class="kpi kpi-active"><span class="kpi-label">กำลังดำเนินการ</span><span class="kpi-value">${active}</span></div></div>
+      <div class="col-6 col-lg"><div class="kpi kpi-warn"><span class="kpi-label">รออะไหล่</span><span class="kpi-value">${waiting}</span></div></div>
+      <div class="col-6 col-lg"><div class="kpi kpi-info"><span class="kpi-label">รอตรวจรับ QC</span><span class="kpi-value">${qc}</span></div></div>
+      <div class="col-12 col-lg"><div class="kpi kpi-done"><span class="kpi-label">เสร็จแล้ว</span><span class="kpi-value">${done}</span></div></div>
+    </div>
+
+    <!-- Search & Filter -->
+    <div class="card no-hover p-3 mb-3">
+      <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+          <label class="form-label mb-1 small">ค้นหา</label>
+          <input type="text" class="form-control form-control-sm" placeholder="ทะเบียน / ชื่อลูกค้า / เบอร์โทร / ยี่ห้อ / รุ่น / Job ID"
+                 value="${esc(q)}" oninput="SESSION.veh_q=this.value; render();">
+        </div>
+        <div class="col-6 col-md-3">
+          <label class="form-label mb-1 small">กรองตามสถานะ</label>
+          <select class="form-select form-select-sm" onchange="SESSION.veh_status=this.value; render();">
+            <option value="">-- ทั้งหมด (${total} คัน) --</option>
+            ${Object.entries(STATUSES).map(([k, st]) => `<option value="${k}" ${fstat===k?'selected':''}>${esc(st[0])}</option>`).join('')}
+          </select>
+        </div>
+        <div class="col-6 col-md-2">
+          <label class="form-label mb-1 small">เรียงลำดับ</label>
+          <select class="form-select form-select-sm" onchange="SESSION.veh_sort=this.value; render();">
+            <option value="latest" ${fsort==='latest'?'selected':''}>อัปเดตล่าสุด</option>
+            <option value="progress_desc" ${fsort==='progress_desc'?'selected':''}>ความคืบหน้ามาก → น้อย</option>
+            <option value="progress_asc" ${fsort==='progress_asc'?'selected':''}>ความคืบหน้าน้อย → มาก</option>
+            <option value="plate" ${fsort==='plate'?'selected':''}>ตามตัวอักษรทะเบียน</option>
+          </select>
+        </div>
+        <div class="col-12 col-md-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="SESSION.veh_q=''; SESSION.veh_status=''; SESSION.veh_sort='latest'; render();">ล้างตัวกรอง</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vehicle Cards -->
+    <div class="row g-3 stagger">
+      ${filtered.length === 0 ? `<div class="col-12"><div class="card p-5 text-center text-muted">ไม่พบรถตามเงื่อนไขที่เลือก</div></div>` : ''}
+      ${filtered.map(v => {
+        const st = STATUSES[v.current_status] || STATUSES.received;
+        const latestPhoto = v.photos && v.photos.length ? v.photos[v.photos.length - 1].file : null;
+        return `
+        <div class="col-12 col-md-6 col-xl-4">
+          <div class="card veh-card h-100" onclick="navigate('vehicle_detail', { selected_vehicle_id: ${v.id} })">
+            <div class="veh-thumb">
+              ${latestPhoto ? `<img src="${latestPhoto}" alt="">` : `<div class="veh-thumb-empty">🚗</div>`}
+              <span class="status-badge ${st[1]}">${esc(st[0])}</span>
+            </div>
+            <div class="p-3">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <div class="plate-tag">${esc(v.plate_raw)}</div>
+                  <div class="text-muted small mt-1">${esc(v.brand)} ${esc(v.model_name)} ${v.color ? '· ' + esc(v.color) : ''}</div>
+                </div>
+                <span class="text-muted small font-monospace">#${v.id}</span>
+              </div>
+              <div class="mt-3">
+                <div class="d-flex justify-content-between small mb-1">
+                  <span class="text-muted">ความคืบหน้า</span>
+                  <span class="fw-bold" style="color:var(--red-glow)">${v.progress_percent}%</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${v.progress_percent}%"></div></div>
+              </div>
+              <div class="text-muted small mt-3">
+                👤 ${esc(v.customer_name)} (${esc(v.customer_phone)})<br>
+                🕒 อัปเดตล่าสุด ${esc(v.updated_at)}
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+
+  <!-- Modal เพิ่มรถใหม่ -->
+  <div class="modal fade" id="newVehicleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form onsubmit="handleCreateVehicle(event)">
+          <div class="modal-header py-2">
+            <h6 class="modal-title fw-bold">➕ เพิ่มรถเข้าระบบ</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body small">
+            <div class="alert alert-secondary py-2 small mb-3">
+              ⓘ ระบบจะตรวจสอบทะเบียนซ้ำอัตโนมัติ (เช่น "กข-1234" และ "กข 1234" ถือเป็นคันเดียวกัน)
+            </div>
+            <div class="row g-2">
+              <div class="col-12 col-md-8">
+                <label class="form-label mb-1">ทะเบียนรถ *</label>
+                <input type="text" name="plate" id="newVehPlateInput" class="form-control form-control-sm font-monospace"
+                       placeholder="เช่น 5กง 4321" oninput="updateNewPlatePreview(this.value)" required>
+                <div id="newVehPlateNorm" class="norm-preview mt-1">Normalized Plate: <b class="font-monospace text-danger">-</b></div>
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label mb-1">จังหวัด</label>
+                <input type="text" name="province" class="form-control form-control-sm" value="กรุงเทพมหานคร">
+              </div>
+              <div class="col-6 col-md-4"><label class="form-label mb-1">ยี่ห้อ</label><input type="text" name="brand" class="form-control form-control-sm" placeholder="Toyota / Honda"></div>
+              <div class="col-6 col-md-4"><label class="form-label mb-1">รุ่น</label><input type="text" name="model_name" class="form-control form-control-sm" placeholder="Altis / Civic"></div>
+              <div class="col-6 col-md-4"><label class="form-label mb-1">สี</label><input type="text" name="color" class="form-control form-control-sm" placeholder="ขาว / ดำ"></div>
+              <div class="col-6 col-md-6"><label class="form-label mb-1">ชื่อลูกค้า *</label><input type="text" name="cust_name" class="form-control form-control-sm" required></div>
+              <div class="col-6 col-md-6"><label class="form-label mb-1">เบอร์โทรศัพท์ *</label><input type="text" name="cust_phone" class="form-control form-control-sm" required></div>
+              <div class="col-12"><label class="form-label mb-1">อาการเบื้องต้นที่แจ้งซ่อม</label><input type="text" name="symptom" class="form-control form-control-sm" placeholder="เช่น เช็กระยะ เปลี่ยนถ่ายน้ำมันเครื่อง"></div>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+            <button type="submit" class="btn btn-danger btn-sm fw-bold">💾 บันทึกรถเข้าระบบ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>`;
+}
+
+function updateNewPlatePreview(val) {
+  const n = normPlate(val);
+  const el = document.getElementById('newVehPlateNorm');
+  if (!el) return;
+  const dup = n ? DB.vehicles.find(v => v.plate_normalized === n) : null;
+  el.innerHTML = `Normalized Plate: <b class="font-monospace ${dup?'text-warning':'text-danger'}">${esc(n || '-')}</b>`
+    + (dup ? ` <span class="badge bg-warning text-dark ms-1">พบทะเบียนซ้ำ (#${dup.id})</span>` : '');
+}
+
+function handleCreateVehicle(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const plateRaw = fd.get('plate').trim();
+  const norm = normPlate(plateRaw);
+  const dup = DB.vehicles.find(v => v.plate_normalized === norm);
+  bootstrap.Modal.getInstance(document.getElementById('newVehicleModal'))?.hide();
+  if (dup) {
+    toast(`ทะเบียน ${dup.plate_raw} มีในระบบแล้ว — เปิดข้อมูลรถคันเดิมให้ครับ`);
+    navigate('vehicle_detail', { selected_vehicle_id: dup.id });
+    return;
+  }
+  const newId = Math.max(100, ...DB.vehicles.map(v => v.id)) + 1;
+  const now = nowStr();
+  const newVeh = {
+    id: newId,
+    plate_raw: plateRaw,
+    plate_normalized: norm,
+    plate_province: fd.get('province').trim() || 'กรุงเทพมหานคร',
+    brand: fd.get('brand').trim() || 'รถยนต์',
+    model_name: fd.get('model_name').trim(),
+    model_year: 2023,
+    color: fd.get('color').trim(),
+    vin: '',
+    mileage: 50000,
+    customer_name: fd.get('cust_name').trim(),
+    customer_phone: fd.get('cust_phone').trim(),
+    customer_address: '',
+    current_status: 'received',
+    progress_percent: 10,
+    received_at: now,
+    due_at: '',
+    updated_at: now,
+    events: [{
+      id: Date.now(),
+      created_at: now,
+      title: 'รับรถเข้าระบบ',
+      description: fd.get('symptom').trim() || 'ตรวจรับรถเข้าอู่เรียบร้อย',
+      status: 'received',
+      progress_percent: 10,
+      staff_name: SESSION.user_name,
+      photos: [makeCarSvg(`${plateRaw} · รับรถเข้าอู่`, '#d81e3a', 'NEW VEHICLE CHECK-IN')]
+    }],
+    photos: [{
+      id: Date.now(),
+      file: makeCarSvg(`${plateRaw} · รับรถเข้าอู่`, '#d81e3a', 'NEW VEHICLE CHECK-IN'),
+      caption: 'สภาพวันรับรถ',
+      created_at: now,
+      staff_name: SESSION.user_name
+    }],
+    items: [],
+    payments: []
+  };
+  DB.vehicles.unshift(newVeh);
+  DB.audit_logs.unshift({ time: now, user: SESSION.user_name, action: `เพิ่มรถใหม่ทะเบียน ${plateRaw}` });
+  saveDB();
+  toast('เพิ่มรถเข้าระบบเรียบร้อยแล้ว', 'ok');
+  navigate('vehicle_detail', { selected_vehicle_id: newId });
+}
+
+// -------------------- 4.4 หน้ารายละเอียดรถ (vehicle_detail.php) --------------------
+function renderVehicleDetail() {
+  const v = DB.vehicles.find(x => x.id === SESSION.selected_vehicle_id) || DB.vehicles[0];
+  const st = STATUSES[v.current_status] || STATUSES.received;
+  const bill = calcBill(v);
+  const isAdmin = SESSION.role === 'admin';
+
+  return `
+  <div class="container my-4">
+    <div class="mb-3">
+      <button type="button" class="btn btn-outline-secondary btn-sm" onclick="navigate('vehicles')">⬅ กลับหน้ารายการรถ</button>
+    </div>
+
+    <!-- หัวข้อมูลรถ -->
+    <div class="card no-hover p-4 mb-3 fade-up">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+        <div>
+          <div class="plate-tag plate-lg">${esc(v.plate_raw)}</div>
+          <span class="text-muted small ms-2">${esc(v.plate_province)}</span>
+          <div class="mt-2" style="color:var(--white)">
+            ${esc(v.brand)} ${esc(v.model_name)} ${v.model_year ? '· ปี ' + v.model_year : ''} ${v.color ? '· ' + esc(v.color) : ''}
+          </div>
+          ${v.vin ? `<div class="text-muted small font-monospace">VIN: ${esc(v.vin)}</div>` : ''}
+        </div>
+        <div class="text-lg-end">
+          <span class="status-badge status-lg ${st[1]}">${esc(st[0])}</span>
+          <div class="mt-2" style="min-width:220px;">
+            <div class="d-flex justify-content-between small mb-1">
+              <span class="text-muted">ความคืบหน้า</span>
+              <span class="fw-bold" style="color:var(--red-glow)">${v.progress_percent}%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${v.progress_percent}%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-3">
+      <div class="row g-3 small">
+        <div class="col-6 col-md-3"><span class="text-muted d-block">ลูกค้า</span><span style="color:var(--white)">${esc(v.customer_name)}</span></div>
+        <div class="col-6 col-md-3"><span class="text-muted d-block">เบอร์โทร</span><span class="font-monospace" style="color:var(--white)">${esc(v.customer_phone)}</span></div>
+        <div class="col-6 col-md-3"><span class="text-muted d-block">วันที่รับรถ</span><span style="color:var(--white)">${esc(v.received_at)}</span></div>
+        <div class="col-6 col-md-3"><span class="text-muted d-block">กำหนดส่งคืน</span><span style="color:var(--white)">${esc(v.due_at || '-')}</span></div>
+      </div>
+
+      <div class="d-flex gap-2 flex-wrap mt-3">
+        <button type="button" class="btn btn-danger btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addProgressModal">➕ เพิ่มความคืบหน้า / อัปโหลดรูป</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#editVehicleModal">✏️ แก้ไขข้อมูลรถ</button>
+        <button type="button" class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#addItemModal">🔧 เพิ่มรายการซ่อม / อะไหล่</button>
+        <button type="button" class="btn btn-warning btn-sm" onclick="navigate('invoice', { selected_vehicle_id: ${v.id} })">🧾 ใบเสร็จ A4 & QR ชำระเงิน</button>
+      </div>
+    </div>
+
+    <!-- รายการอะไหล่/บริการของรถคันนี้ -->
+    <div class="card no-hover p-4 mb-3 fade-up">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0" style="color:var(--white)">🔩 รายการซ่อมและอะไหล่ของงานนี้</h6>
+        <span class="small text-muted">ยอดรวมบิล: <b class="text-white font-monospace">฿${fmtMoney(bill.subtotal)}</b> · ค้างชำระ: <b class="text-danger font-monospace">฿${fmtMoney(bill.balance)}</b></span>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle small mb-0">
+          <thead>
+            <tr>
+              <th>รายการอะไหล่ / บริการ</th>
+              <th class="text-end">จำนวน</th>
+              <th class="text-end">ราคา/หน่วย</th>
+              ${isAdmin ? '<th class="text-end">ต้นทุน</th>' : ''}
+              <th class="text-end">รวม</th>
+              <th class="text-center">ลบ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${v.items.length === 0 ? `<tr><td colspan="${isAdmin?6:5}" class="text-center text-muted py-3">ยังไม่มีรายการซ่อม</td></tr>` : ''}
+            ${v.items.map(it => `
+              <tr>
+                <td>${esc(it.item_name)}</td>
+                <td class="text-end font-monospace">${it.qty}</td>
+                <td class="text-end font-monospace">฿${fmtMoney(it.sell_price)}</td>
+                ${isAdmin ? `<td class="text-end font-monospace text-muted">฿${fmtMoney(it.cost_price * it.qty)}</td>` : ''}
+                <td class="text-end font-monospace fw-bold">฿${fmtMoney(it.sell_price * it.qty)}</td>
+                <td class="text-center">
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="deleteRepairItem(${v.id}, ${it.id})">✕</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <!-- Timeline -->
+      <div class="col-12 col-lg-7">
+        <div class="card no-hover p-4 fade-up">
+          <h6 class="fw-bold mb-4" style="color:var(--white)">🕒 Timeline การดำเนินงาน</h6>
+          <div class="timeline">
+            ${[...v.events].reverse().map(ev => {
+              const est = STATUSES[ev.status] || STATUSES.received;
+              return `
+              <div class="tl-item">
+                <div class="tl-dot ${est[1]}"></div>
+                <div class="tl-time">${esc(ev.created_at)}</div>
+                <div class="tl-title">${esc(ev.title)}</div>
+                ${ev.description ? `<div class="tl-desc">${esc(ev.description)}</div>` : ''}
+                <span class="status-badge status-sm ${est[1]}">${esc(est[0])}</span>
+                <span class="text-muted small ms-1">${ev.progress_percent}%</span>
+                ${ev.photos && ev.photos.length ? `
+                  <div class="tl-photos">
+                    ${ev.photos.map(src => `<img src="${src}" onclick="openLightbox('${src}','${esc(ev.title)}')" alt="">`).join('')}
+                  </div>` : ''}
+                <div class="tl-by">โดย: ${esc(ev.staff_name)}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+
+      <!-- Gallery -->
+      <div class="col-12 col-lg-5">
+        <div class="card no-hover p-4 fade-up">
+          <h6 class="fw-bold mb-3" style="color:var(--white)">📸 รูปภาพรถ (${v.photos.length})</h6>
+          ${v.photos.length === 0 ? '<p class="text-muted small">ยังไม่มีรูปภาพ</p>' : ''}
+          <div class="gallery">
+            ${v.photos.map(p => `
+              <figure class="gal-item">
+                <button type="button" class="btn btn-danger gal-del-btn" title="ลบรูปภาพ" onclick="deleteVehiclePhoto(${v.id}, ${p.id})">✕</button>
+                <img src="${p.file}" onclick="openLightbox('${p.file}','${esc(p.caption || v.plate_raw)}')" alt="">
+                <figcaption>
+                  ${esc(p.created_at)}<br>
+                  <span class="text-muted">${esc(p.caption || 'โดย ' + p.staff_name)}</span>
+                </figcaption>
+              </figure>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: แก้ไขข้อมูลรถ (คงรหัส Vehicle ID เดิม) -->
+  <div class="modal fade" id="editVehicleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form onsubmit="handleEditVehicle(event, ${v.id})">
+          <div class="modal-header py-2">
+            <h6 class="modal-title fw-bold">✏️ แก้ไขข้อมูลรถ (ID #${v.id})</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body small">
+            <div class="row g-2">
+              <div class="col-12 col-md-8">
+                <label class="form-label mb-1">ทะเบียนรถ *</label>
+                <input type="text" name="plate" class="form-control form-control-sm font-monospace" value="${esc(v.plate_raw)}" required>
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label mb-1">จังหวัด</label>
+                <input type="text" name="province" class="form-control form-control-sm" value="${esc(v.plate_province)}">
+              </div>
+              <div class="col-6 col-md-3"><label class="form-label mb-1">ยี่ห้อ</label><input type="text" name="brand" class="form-control form-control-sm" value="${esc(v.brand)}"></div>
+              <div class="col-6 col-md-3"><label class="form-label mb-1">รุ่น</label><input type="text" name="model_name" class="form-control form-control-sm" value="${esc(v.model_name)}"></div>
+              <div class="col-6 col-md-3"><label class="form-label mb-1">สี</label><input type="text" name="color" class="form-control form-control-sm" value="${esc(v.color)}"></div>
+              <div class="col-6 col-md-3"><label class="form-label mb-1">เลขไมล์ (กม.)</label><input type="number" name="mileage" class="form-control form-control-sm font-monospace" value="${v.mileage || 0}"></div>
+              <div class="col-6 col-md-6"><label class="form-label mb-1">ชื่อลูกค้า *</label><input type="text" name="cust_name" class="form-control form-control-sm" value="${esc(v.customer_name)}" required></div>
+              <div class="col-6 col-md-6"><label class="form-label mb-1">เบอร์โทรศัพท์ *</label><input type="text" name="cust_phone" class="form-control form-control-sm" value="${esc(v.customer_phone)}" required></div>
+              <div class="col-12 col-md-6"><label class="form-label mb-1">กำหนดส่งคืน</label><input type="text" name="due_at" class="form-control form-control-sm" value="${esc(v.due_at || '')}" placeholder="เช่น 2026-12-15 17:00"></div>
+              <div class="col-12 col-md-6"><label class="form-label mb-1">เลขตัวถัง (VIN)</label><input type="text" name="vin" class="form-control form-control-sm font-monospace" value="${esc(v.vin || '')}"></div>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+            <button type="submit" class="btn btn-danger btn-sm fw-bold">💾 บันทึกการแก้ไข</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: เพิ่มความคืบหน้า -->
+  <div class="modal fade" id="addProgressModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <form onsubmit="handleAddProgress(event, ${v.id})">
+          <div class="modal-header py-2">
+            <h6 class="modal-title fw-bold">➕ เพิ่มความคืบหน้า (${esc(v.plate_raw)})</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body small">
+            <div class="mb-3">
+              <label class="form-label mb-2">เลือกสถานะใหม่ *</label>
+              <div class="status-picker">
+                ${Object.entries(STATUSES).map(([k, s]) => `
+                  <label class="sp-opt">
+                    <input type="radio" name="status" value="${k}" ${v.current_status===k?'checked':''} required>
+                    <span class="status-badge status-sm ${s[1]}">${esc(s[0])}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+            <div class="row g-2">
+              <div class="col-12 col-md-8">
+                <label class="form-label mb-1">หัวข้อ (เว้นว่างจะใช้ชื่อสถานะ)</label>
+                <input type="text" name="title" class="form-control form-control-sm" placeholder="เช่น ประกอบช่วงล่างเสร็จแล้ว">
+              </div>
+              <div class="col-12 col-md-4">
+                <label class="form-label mb-1">ความคืบหน้า %</label>
+                <input type="number" name="progress" min="0" max="100" class="form-control form-control-sm" placeholder="อัตโนมัติ">
+              </div>
+              <div class="col-12">
+                <label class="form-label mb-1">รายละเอียด</label>
+                <textarea name="description" rows="2" class="form-control form-control-sm" placeholder="อธิบายงานที่ทำ..."></textarea>
+              </div>
+              <div class="col-12">
+                <label class="form-label mb-1">📷 แนบรูปภาพรถ (เลือกรูปจริงจากเครื่องเพื่อพรีวิวได้ทันที)</label>
+                <input type="file" id="progPhotoFile" accept="image/*" class="form-control form-control-sm" onchange="previewProgPhoto(this)">
+                <div id="progPhotoPreview" class="preview-grid mt-2"></div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+            <button type="submit" class="btn btn-danger btn-sm fw-bold">💾 บันทึกความคืบหน้า</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: เพิ่มรายการซ่อม / ตัดสต็อกอะไหล่ -->
+  <div class="modal fade" id="addItemModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form onsubmit="handleAddRepairItem(event, ${v.id})">
+          <div class="modal-header py-2">
+            <h6 class="modal-title fw-bold">🔧 เพิ่มรายการซ่อม / อะไหล่ (${esc(v.plate_raw)})</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body small">
+            <div class="mb-2">
+              <label class="form-label mb-1">เลือกอะไหล่จากสต็อก (ไม่บังคับ — เว้นไว้หากเป็นค่าแรง/บริการ)</label>
+              <select class="form-select form-select-sm" onchange="fillPartSelect(this)">
+                <option value="">-- ค่าแรง / รายการทั่วไป --</option>
+                ${DB.parts.map(p => `
+                  <option value="${p.id}">[${esc(p.part_code)}] ${esc(p.part_name)} (คงเหลือ ${p.stock_qty} · ฿${fmtMoney(p.sell_price)})</option>
+                `).join('')}
+              </select>
+              <input type="hidden" name="part_id" id="itemPartId" value="">
+            </div>
+            <div class="mb-2">
+              <label class="form-label mb-1">ชื่อรายการ *</label>
+              <input type="text" name="item_name" id="itemNameInput" class="form-control form-control-sm" placeholder="เช่น ค่าแรงตรวจเช็กช่วงล่าง" required>
+            </div>
+            <div class="row g-2">
+              <div class="col-4">
+                <label class="form-label mb-1">จำนวน *</label>
+                <input type="number" name="qty" min="1" value="1" class="form-control form-control-sm font-monospace" required>
+              </div>
+              <div class="col-4">
+                <label class="form-label mb-1">ราคาขาย/หน่วย *</label>
+                <input type="number" step="0.01" name="sell_price" id="itemSellInput" min="0" value="500" class="form-control form-control-sm font-monospace" required>
+              </div>
+              <div class="col-4">
+                <label class="form-label mb-1">ราคาทุน/หน่วย</label>
+                <input type="number" step="0.01" name="cost_price" id="itemCostInput" min="0" value="0" class="form-control form-control-sm font-monospace" ${isAdmin ? '' : 'readonly'}>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+            <button type="submit" class="btn btn-danger btn-sm fw-bold">💾 เพิ่มรายการ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleEditVehicle(e, vid) {
+  e.preventDefault();
+  const v = DB.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const fd = new FormData(e.target);
+  const plateRaw = fd.get('plate').trim();
+  const norm = normPlate(plateRaw);
+  const dup = DB.vehicles.find(x => x.id !== vid && x.plate_normalized === norm);
+  if (dup) {
+    toast(`ทะเบียน ${plateRaw} ซ้ำกับรถคันอื่น (#${dup.id}) ในระบบ`);
+    return;
+  }
+  v.plate_raw = plateRaw;
+  v.plate_normalized = norm;
+  v.plate_province = fd.get('province').trim() || 'กรุงเทพมหานคร';
+  v.brand = fd.get('brand').trim();
+  v.model_name = fd.get('model_name').trim();
+  v.color = fd.get('color').trim();
+  v.mileage = Number(fd.get('mileage') || 0);
+  v.customer_name = fd.get('cust_name').trim();
+  v.customer_phone = fd.get('cust_phone').trim();
+  v.due_at = fd.get('due_at').trim();
+  v.vin = fd.get('vin').trim();
+  v.updated_at = nowStr();
+  DB.audit_logs.unshift({ time: nowStr(), user: SESSION.user_name, action: `แก้ไขข้อมูลรถ #${v.id} (${plateRaw})` });
+  saveDB();
+  bootstrap.Modal.getInstance(document.getElementById('editVehicleModal'))?.hide();
+  toast('บันทึกข้อมูลรถเรียบร้อยแล้ว (รหัสเดิม #' + v.id + ')', 'ok');
+  render();
+}
+
+function deleteRepairItem(vid, itemId) {
+  const v = DB.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const idx = v.items.findIndex(i => i.id === itemId);
+  if (idx === -1) return;
+  const removed = v.items[idx];
+  // หากเป็นอะไหล่จากสต็อก ให้คืนสต็อกกลับอัตโนมัติ
+  if (removed.part_id) {
+    const part = DB.parts.find(p => p.id === removed.part_id);
+    if (part) part.stock_qty += Number(removed.qty || 0);
+  }
+  v.items.splice(idx, 1);
+  saveDB();
+  toast(`ลบรายการ "${removed.item_name}" เรียบร้อยแล้ว`, 'ok');
+  render();
+}
+
+function deleteVehiclePhoto(vid, photoId) {
+  const v = DB.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  v.photos = v.photos.filter(p => p.id !== photoId);
+  saveDB();
+  toast('ลบรูปภาพออกจากแกลเลอรีแล้ว', 'ok');
+  render();
+}
+
+function handleAddProgress(e, vid) {
+  e.preventDefault();
+  const v = DB.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const fd = new FormData(e.target);
+  const status = fd.get('status');
+  const st = STATUSES[status] || STATUSES.received;
+  const title = fd.get('title').trim() || st[0];
+  const progress = fd.get('progress') !== '' ? Math.max(0, Math.min(100, Number(fd.get('progress')))) : st[2];
+  const desc = fd.get('description').trim();
+  const now = nowStr();
+  const photoSrc = uploadedDataUrl || makeCarSvg(`${v.plate_raw} · ${st[0]}`, '#d81e3a', `${progress}% COMPLETED`);
+
+  v.current_status = status;
+  v.progress_percent = progress;
+  v.updated_at = now;
+  v.events.push({
+    id: Date.now(),
+    created_at: now,
+    title,
+    description: desc,
+    status,
+    progress_percent: progress,
+    staff_name: SESSION.user_name,
+    photos: [photoSrc]
+  });
+  v.photos.push({
+    id: Date.now() + 1,
+    file: photoSrc,
+    caption: title,
+    created_at: now,
+    staff_name: SESSION.user_name
+  });
+  uploadedDataUrl = null;
+  DB.audit_logs.unshift({ time: now, user: SESSION.user_name, action: `อัปเดตสถานะรถ ${v.plate_raw} เป็น "${st[0]}" (${progress}%)` });
+  saveDB();
+  bootstrap.Modal.getInstance(document.getElementById('addProgressModal'))?.hide();
+  toast('บันทึกความคืบหน้าและรูปภาพเรียบร้อยแล้ว', 'ok');
+  render();
+}
+
+function fillPartSelect(sel) {
+  const pid = Number(sel.value);
+  const p = DB.parts.find(x => x.id === pid);
+  document.getElementById('itemPartId').value = p ? p.id : '';
+  document.getElementById('itemNameInput').value = p ? p.part_name : '';
+  document.getElementById('itemSellInput').value = p ? p.sell_price : 500;
+  document.getElementById('itemCostInput').value = p ? p.cost_price : 0;
+}
+
+function handleAddRepairItem(e, vid) {
+  e.preventDefault();
+  const v = DB.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const fd = new FormData(e.target);
+  const partId = fd.get('part_id') ? Number(fd.get('part_id')) : null;
+  const name = fd.get('item_name').trim();
+  const qty = Math.max(1, Number(fd.get('qty')));
+  const sell = Number(fd.get('sell_price'));
+  const cost = Number(fd.get('cost_price'));
+
+  if (partId) {
+    const part = DB.parts.find(x => x.id === partId);
+    if (part) {
+      if (part.stock_qty < qty) {
+        toast(`สต็อก "${part.part_name}" คงเหลือไม่พอ (เหลือ ${part.stock_qty})`);
+        return;
+      }
+      part.stock_qty -= qty;
+      DB.parts_usage.unshift({
+        used_at: nowStr(),
+        part_code: part.part_code,
+        item_name: part.part_name,
+        qty,
+        plate: v.plate_raw,
+        status: 'กำลังซ่อม'
+      });
+    }
+  }
+  v.items.push({ id: Date.now(), item_name: name, qty, sell_price: sell, cost_price: cost, part_id: partId });
+  saveDB();
+  bootstrap.Modal.getInstance(document.getElementById('addItemModal'))?.hide();
+  toast('เพิ่มรายการซ่อมเรียบร้อยแล้ว', 'ok');
+  render();
+}
+
+// -------------------- 4.5 หน้าใบเสร็จ A4 & QR พร้อมเพย์ (invoice.php) --------------------
+function renderInvoice() {
+  const v = DB.vehicles.find(x => x.id === SESSION.selected_vehicle_id) || DB.vehicles[0];
+  const bill = calcBill(v);
+  const s = DB.settings;
+  const pendingQr = (v.payments || []).find(p => p.status === 'pending');
+
+  return `
+  <div class="container my-4" style="max-width:860px;">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 no-print">
+      <button type="button" class="btn btn-outline-secondary btn-sm" onclick="navigate('vehicle_detail', { selected_vehicle_id: ${v.id} })">⬅ กลับหน้ารายละเอียดรถ</button>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-warning btn-sm" onclick="window.print()">🖨️ พิมพ์ใบเสร็จ A4</button>
+      </div>
+    </div>
+
+    <!-- กล่องใบเสร็จ A4 -->
+    <div class="invoice-box p-4 mb-4 fade-up">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 border-bottom pb-3 mb-3" style="border-color:var(--line)!important;">
+        <div>
+          <h4 class="fw-bold mb-1" style="color:var(--white)">🔧 ${esc(s.shop_name)}</h4>
+          <div class="small text-muted">${esc(s.shop_tagline)}</div>
+          <div class="small text-muted">${esc(s.shop_address)} · โทร. ${esc(s.shop_phone)}</div>
+          ${s.shop_tax_id ? `<div class="small text-muted font-monospace">เลขประจำตัวผู้เสียภาษี: ${esc(s.shop_tax_id)}</div>` : ''}
+        </div>
+        <div class="text-md-end">
+          <span class="badge bg-danger px-3 py-2 mb-1">ใบแจ้งค่าบริการ / ใบเสร็จรับเงิน</span>
+          <div class="small font-monospace text-muted">JOB #${v.id} · วันที่ ${esc(nowStr().slice(0,10))}</div>
+        </div>
+      </div>
+
+      <div class="row g-2 small mb-3">
+        <div class="col-6"><b>ลูกค้า:</b> ${esc(v.customer_name)} (${esc(v.customer_phone)})</div>
+        <div class="col-6 text-md-end"><b>ทะเบียนรถ:</b> <span class="font-monospace fw-bold">${esc(v.plate_raw)}</span> (${esc(v.plate_province)})</div>
+        <div class="col-6"><b>รถยนต์:</b> ${esc(v.brand)} ${esc(v.model_name)} สี${esc(v.color)}</div>
+        <div class="col-6 text-md-end"><b>เลขไมล์:</b> ${Number(v.mileage).toLocaleString()} กม.</div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-sm align-middle small">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>รายการอะไหล่ / ค่าบริการ</th>
+              <th class="text-end">จำนวน</th>
+              <th class="text-end">ราคา/หน่วย</th>
+              <th class="text-end">จำนวนเงิน</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${v.items.map((it, idx) => `
+              <tr>
+                <td class="font-monospace">${idx + 1}</td>
+                <td>${esc(it.item_name)}</td>
+                <td class="text-end font-monospace">${it.qty}</td>
+                <td class="text-end font-monospace">฿${fmtMoney(it.sell_price)}</td>
+                <td class="text-end font-monospace fw-bold">฿${fmtMoney(it.sell_price * it.qty)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+          <tfoot>
+            <tr><td colspan="4" class="text-end text-muted">รวมเป็นเงินทั้งสิ้น</td><td class="text-end font-monospace fw-bold">฿${fmtMoney(bill.subtotal)}</td></tr>
+            <tr><td colspan="4" class="text-end text-success">ชำระแล้ว</td><td class="text-end font-monospace text-success">฿${fmtMoney(bill.paid)}</td></tr>
+            <tr class="total-row"><td colspan="4" class="text-end fw-bold">ยอดค้างชำระสุทธิ</td><td class="text-end font-monospace fw-bold text-danger">฿${fmtMoney(bill.balance)}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      ${s.bill_note ? `<div class="small text-muted mt-3 pt-2 border-top" style="border-color:var(--line)!important;">หมายเหตุ: ${esc(s.bill_note)}</div>` : ''}
+    </div>
+
+    <!-- กล่องชำระเงิน QR พร้อมเพย์ (no-print) -->
+    <div class="card no-hover p-4 no-print fade-up">
+      <h6 class="fw-bold mb-3" style="color:var(--white)">💳 ชำระเงิน & สร้าง QR พร้อมเพย์</h6>
+      <div class="row g-3 align-items-center">
+        <div class="col-12 col-md-6">
+          <form onsubmit="handleCreateQr(event, ${v.id})" class="row g-2">
+            <div class="col-7">
+              <label class="form-label mb-1 small">ยอดเงินที่ต้องการสร้าง QR (บาท)</label>
+              <input type="number" step="0.01" name="amount" class="form-control form-control-sm font-monospace"
+                     value="${bill.balance > 0 ? bill.balance : 1000}" min="1" required>
+            </div>
+            <div class="col-5 d-flex align-items-end">
+              <button type="submit" class="btn btn-danger btn-sm w-100 fw-bold">📲 สร้าง QR</button>
+            </div>
+            <div class="col-12 small text-muted">
+              บัญชีพร้อมเพย์ร้าน: <span class="font-monospace text-white">${esc(s.pp_id)}</span> (${esc(s.pp_name)})
+            </div>
+          </form>
+
+          ${v.payments.length ? `
+            <div class="mt-3">
+              <div class="small fw-bold mb-1">ประวัติรายการชำระเงินของบิลนี้:</div>
+              ${v.payments.map(p => `
+                <div class="d-flex justify-content-between align-items-center small py-1 border-bottom" style="border-color:var(--line)!important;">
+                  <div>
+                    <span class="font-monospace">${esc(p.ref_code)}</span> · ฿${fmtMoney(p.amount)}
+                    <span class="badge ${p.status==='paid'?'bg-success':(p.status==='pending'?'bg-warning text-dark':'bg-secondary')} ms-1">${p.status==='paid'?'รับเงินแล้ว':(p.status==='pending'?'รอชำระ':'ยกเลิก')}</span>
+                  </div>
+                  <div class="d-flex gap-1">
+                    ${p.status === 'pending' ? `
+                      <button type="button" class="btn btn-success btn-sm py-0 px-2" onclick="confirmPayment(${v.id}, ${p.id})">✓ รับเงินแล้ว</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="cancelPaymentQr(${v.id}, ${p.id})">ยกเลิก QR</button>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="col-12 col-md-6 text-center">
+          ${pendingQr ? `
+            <div class="qr-card">
+              ${renderQrSvg(buildPromptPayPayload(s.pp_id, pendingQr.amount))}
+              <div class="fw-bold mt-1 font-monospace" style="font-size:1.1rem;">฿${fmtMoney(pendingQr.amount)}</div>
+              <div class="text-muted" style="font-size:.72rem;">${esc(s.pp_name)} · ${esc(pendingQr.ref_code)}</div>
+            </div>
+            <div class="mt-2">
+              <button type="button" class="btn btn-success btn-sm fw-bold" onclick="confirmPayment(${v.id}, ${pendingQr.id})">✅ ยืนยันรับเงินยอดนี้แล้ว</button>
+            </div>
+          ` : `<div class="p-4 rounded-3 text-muted small" style="background:var(--black-800); border:1px dashed var(--line);">กรอกยอดเงินแล้วกด "สร้าง QR" เพื่อให้ลูกค้าสแกนชำระ</div>`}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleCreateQr(e, vid) {
+  e.preventDefault();
+  const v = DB.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const amount = Number(new FormData(e.target).get('amount'));
+  // ยกเลิก QR เก่าที่ค้างอยู่
+  v.payments.forEach(p => { if (p.status === 'pending') p.status = 'cancelled'; });
+  const ref = `QR-${new Date().getFullYear().toString().slice(-2)}${String(new Date().getMonth()+1).padStart(2,'0')}-${Math.floor(1000+Math.random()*9000)}`;
+  v.payments.push({
+    id: Date.now(),
+    ref_code: ref,
+    amount,
+    method: 'qr',
+    status: 'pending',
+    created_at: nowStr(),
+    paid_at: null,
+    note: 'สร้างจากใบเสร็จ'
+  });
+  DB.audit_logs.unshift({ time: nowStr(), user: SESSION.user_name, action: `สร้าง QR พร้อมเพย์ ฿${fmtMoney(amount)} สำหรับรถ ${v.plate_raw}` });
+  saveDB();
+  toast(`สร้าง QR พร้อมเพย์ ฿${fmtMoney(amount)} เรียบร้อยแล้ว`, 'ok');
+  render();
+}
+
+function confirmPayment(vid, pid) {
+  const v = DB.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const p = v.payments.find(x => x.id === pid);
+  if (!p) return;
+  p.status = 'paid';
+  p.paid_at = nowStr();
+  DB.audit_logs.unshift({ time: nowStr(), user: SESSION.user_name, action: `ยืนยันรับเงิน QR ฿${fmtMoney(p.amount)} (${p.ref_code})` });
+  saveDB();
+  toast(`ยืนยันรับเงิน ฿${fmtMoney(p.amount)} เรียบร้อยแล้ว`, 'ok');
+  render();
+}
+
+function cancelPaymentQr(vid, pid) {
+  const v = DB.vehicles.find(x => x.id === vid);
+  if (!v) return;
+  const p = v.payments.find(x => x.id === pid);
+  if (!p) return;
+  p.status = 'cancelled';
+  DB.audit_logs.unshift({ time: nowStr(), user: SESSION.user_name, action: `ยกเลิก QR (${p.ref_code}) ของรถ ${v.plate_raw}` });
+  saveDB();
+  toast(`ยกเลิกรายการ QR ${p.ref_code} แล้ว`);
+  render();
+}
+
+// -------------------- 4.6 หน้าประวัติการซ่อม (repair_history.php) --------------------
+function renderRepairHistory() {
+  const isAdmin = SESSION.role === 'admin';
+  return `
+  <div class="container my-4">
+    <h4 class="fw-bold mb-1" style="color:var(--white)">🛠️ ประวัติการซ่อม / การใช้อะไหล่</h4>
+    <p class="text-muted small mb-4">
+      ${isAdmin ? 'มุมมอง Admin: แสดงประวัติงานที่ปิดแล้วพร้อมสรุปยอดรายรับ-กำไร' : 'มุมมอง Staff: แสดงเฉพาะข้อมูลงานซ่อมและอะไหล่ที่ใช้ (ไม่แสดงตัวเลขรายรับ/ต้นทุน/กำไร)'}
+    </p>
+
+    <div class="card no-hover p-3 mb-4 fade-up">
+      <h5 class="fw-bold mb-3" style="color:var(--white)">📋 ประวัติงานซ่อมที่ปิดแล้ว</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle small">
+          <thead>
+            <tr>
+              <th>วันที่ปิดงาน</th>
+              <th>ทะเบียน</th>
+              <th>ลูกค้า</th>
+              <th>รถ</th>
+              <th class="text-end">เลขไมล์</th>
+              <th>รายการที่ซ่อม</th>
+              ${isAdmin ? '<th class="text-end">รายรับ</th><th class="text-end">กำไร</th>' : ''}
+              <th>ปิดงานโดย</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${DB.closed_jobs.map(j => `
+              <tr>
+                <td class="text-nowrap">${esc(j.closed_at)}</td>
+                <td class="font-monospace">${esc(j.plate)}</td>
+                <td>${esc(j.customer_name)}</td>
+                <td>${esc(j.brand)} ${esc(j.model)} · ${esc(j.color)}</td>
+                <td class="text-end font-monospace">${Number(j.mileage).toLocaleString()} กม.</td>
+                <td>${esc(j.items_summary)}</td>
+                ${isAdmin ? `
+                  <td class="text-end font-monospace text-danger fw-bold">฿${fmtMoney(j.total_income)}</td>
+                  <td class="text-end font-monospace" style="color:var(--red-glow)">฿${fmtMoney(j.total_profit)}</td>
+                ` : ''}
+                <td>${esc(j.closed_by)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card no-hover p-3 fade-up">
+      <h5 class="fw-bold mb-3" style="color:var(--white)">📦 ประวัติการตัดสต็อกอะไหล่</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle small">
+          <thead>
+            <tr>
+              <th>วันที่ใช้</th>
+              <th>รหัสอะไหล่</th>
+              <th>ชื่ออะไหล่</th>
+              <th class="text-end">จำนวนที่ใช้</th>
+              <th>ทะเบียนรถ</th>
+              <th>สถานะงาน</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${DB.parts_usage.map(u => `
+              <tr>
+                <td class="text-nowrap">${esc(u.used_at)}</td>
+                <td class="font-monospace">${esc(u.part_code)}</td>
+                <td>${esc(u.item_name)}</td>
+                <td class="text-end font-monospace">${u.qty}</td>
+                <td class="font-monospace">${esc(u.plate)}</td>
+                <td><span class="pill ${u.status==='กำลังซ่อม'?'pill-progress':'pill-done'}">${esc(u.status)}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+// -------------------- 4.7 หน้าการชำระเงิน & QR (payments.php) --------------------
+function renderPayments() {
+  const isAdmin = SESSION.role === 'admin';
+  const allPayments = [];
+  DB.vehicles.forEach(v => {
+    (v.payments || []).forEach(p => allPayments.push({ ...p, vehicle_id: v.id, plate: v.plate_raw, customer: v.customer_name }));
+  });
+  const totalPaid = allPayments.filter(p => p.status === 'paid').reduce((s, p) => s + Number(p.amount), 0);
+  const totalPending = allPayments.filter(p => p.status === 'pending').reduce((s, p) => s + Number(p.amount), 0);
+
+  return `
+  <div class="container my-4">
+    <h4 class="fw-bold mb-3" style="color:var(--white)">💳 การชำระเงิน & บัญชีพร้อมเพย์ร้าน</h4>
+
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-md-4"><div class="stat-card stat-profit"><h6>รับเงินผ่านระบบแล้ว</h6><h3>฿${fmtMoney(totalPaid)}</h3></div></div>
+      <div class="col-12 col-md-4"><div class="stat-card stat-revenue"><h6>รอตรวจสอบยอดโอน (Pending)</h6><h3>฿${fmtMoney(totalPending)}</h3></div></div>
+      <div class="col-12 col-md-4"><div class="stat-card stat-cost"><h6>บัญชีพร้อมเพย์ปัจจุบัน</h6><h3 style="font-size:1.25rem;">${esc(DB.settings.pp_id)}</h3></div></div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-12 col-lg-8">
+        <div class="card no-hover p-3">
+          <h6 class="fw-bold mb-3" style="color:var(--white)">รายการ QR และรับชำระเงินทั้งหมด</h6>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small">
+              <thead>
+                <tr>
+                  <th>รหัสอ้างอิง</th>
+                  <th>ทะเบียนรถ</th>
+                  <th>ลูกค้า</th>
+                  <th class="text-end">ยอดเงิน</th>
+                  <th>สถานะ</th>
+                  <th class="text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${allPayments.length === 0 ? `<tr><td colspan="6" class="text-center text-muted py-3">ยังไม่มีรายการชำระเงิน</td></tr>` : ''}
+                ${allPayments.map(p => `
+                  <tr>
+                    <td class="font-monospace">${esc(p.ref_code)}</td>
+                    <td class="font-monospace fw-bold">${esc(p.plate)}</td>
+                    <td>${esc(p.customer)}</td>
+                    <td class="text-end font-monospace fw-bold">฿${fmtMoney(p.amount)}</td>
+                    <td>
+                      <span class="badge ${p.status==='paid'?'bg-success':(p.status==='pending'?'bg-warning text-dark':'bg-secondary')}">
+                        ${p.status==='paid'?'รับเงินแล้ว':(p.status==='pending'?'รอชำระ':'ยกเลิก')}
+                      </span>
+                    </td>
+                    <td class="text-center text-nowrap">
+                      ${p.status === 'pending' ? `
+                        <button type="button" class="btn btn-success btn-sm py-0 px-2" onclick="confirmPayment(${p.vehicle_id}, ${p.id})">✓ รับเงินแล้ว</button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="cancelPaymentQr(${p.vehicle_id}, ${p.id})">ยกเลิก</button>
+                      ` : ''}
+                      <button type="button" class="btn btn-warning btn-sm py-0 px-2" onclick="navigate('invoice', { selected_vehicle_id: ${p.vehicle_id} })">🧾 เปิดบิล</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="card no-hover p-3">
+          <h6 class="fw-bold mb-3" style="color:var(--white)">⚙️ ตั้งค่าบัญชีพร้อมเพย์ร้าน</h6>
+          <form onsubmit="handleSavePromptPay(event)">
+            <div class="mb-2">
+              <label class="form-label mb-1 small">เลขพร้อมเพย์ (เบอร์โทร 10 หลัก หรือ เลขบัตร/นิติบุคคล 13 หลัก)</label>
+              <input type="text" name="pp_id" class="form-control form-control-sm font-monospace" value="${esc(DB.settings.pp_id)}" ${isAdmin?'':'disabled'} required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label mb-1 small">ชื่อบัญชีที่แสดงใต้ QR</label>
+              <input type="text" name="pp_name" class="form-control form-control-sm" value="${esc(DB.settings.pp_name)}" ${isAdmin?'':'disabled'} required>
+            </div>
+            ${isAdmin ? `<button type="submit" class="btn btn-danger btn-sm w-100 fw-bold">💾 บันทึกบัญชีพร้อมเพย์</button>`
+                      : `<div class="small text-muted">เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่แก้ไขเลขพร้อมเพย์ได้</div>`}
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleSavePromptPay(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  DB.settings.pp_id = fd.get('pp_id').trim();
+  DB.settings.pp_name = fd.get('pp_name').trim();
+  saveDB();
+  toast('บันทึกบัญชีพร้อมเพย์ร้านเรียบร้อยแล้ว', 'ok');
+  render();
+}
+
+// -------------------- 4.8 หน้าสต็อกอะไหล่ (parts_stock.php) --------------------
+function renderPartsStock() {
+  const isAdmin = SESSION.role === 'admin';
+  return `
+  <div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div>
+        <h4 class="fw-bold mb-0" style="color:var(--white)">📦 คลังอะไหล่ในสต็อก</h4>
+        <p class="text-muted small mb-0">แจ้งเตือนอัตโนมัติเมื่อจำนวนคงเหลือต่ำกว่าจุดสั่งซื้อขั้นต่ำ</p>
+      </div>
+      ${isAdmin ? `<button type="button" class="btn btn-danger btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addPartModal">➕ เพิ่มอะไหล่ใหม่</button>` : ''}
+    </div>
+
+    <div class="card no-hover p-3 fade-up">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle small">
+          <thead>
+            <tr>
+              <th>รหัส</th>
+              <th>ชื่ออะไหล่</th>
+              <th>หมวดหมู่</th>
+              <th class="text-end">คงเหลือ</th>
+              ${isAdmin ? '<th class="text-end">ราคาทุน</th>' : ''}
+              <th class="text-end">ราคาขาย</th>
+              ${isAdmin ? '<th class="text-center">จัดการสต็อก</th>' : ''}
+            </tr>
+          </thead>
+          <tbody>
+            ${DB.parts.map(p => {
+              const isLow = p.stock_qty <= p.min_qty;
+              return `
+              <tr class="${isLow ? 'low-stock-row' : ''}">
+                <td class="font-monospace">${esc(p.part_code)}</td>
+                <td>${esc(p.part_name)} ${isLow ? '<span class="badge bg-danger ms-1">สต็อกต่ำ!</span>' : ''}</td>
+                <td><span class="pill pill-done">${esc(p.category)}</span></td>
+                <td class="text-end font-monospace ${isLow ? 'low-stock' : ''}">${p.stock_qty} ชิ้น</td>
+                ${isAdmin ? `<td class="text-end font-monospace text-muted">฿${fmtMoney(p.cost_price)}</td>` : ''}
+                <td class="text-end font-monospace fw-bold">฿${fmtMoney(p.sell_price)}</td>
+                ${isAdmin ? `
+                  <td class="text-center text-nowrap">
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="adjustPartStock(${p.id}, -1)">-1</button>
+                    <button type="button" class="btn btn-info btn-sm py-0 px-2" onclick="adjustPartStock(${p.id}, 5)">+5</button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" title="ลบอะไหล่" onclick="deletePart(${p.id})">🗑️</button>
+                  </td>` : ''}
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal เพิ่มอะไหล่ -->
+  <div class="modal fade" id="addPartModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form onsubmit="handleAddPart(event)">
+          <div class="modal-header py-2"><h6 class="modal-title fw-bold">➕ เพิ่มอะไหล่ใหม่เข้าสต็อก</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body small">
+            <div class="row g-2">
+              <div class="col-5"><label class="form-label mb-1">รหัสอะไหล่ *</label><input type="text" name="part_code" class="form-control form-control-sm font-monospace" placeholder="SPK-009" required></div>
+              <div class="col-7"><label class="form-label mb-1">หมวดหมู่</label><input type="text" name="category" class="form-control form-control-sm" value="เครื่องยนต์"></div>
+              <div class="col-12"><label class="form-label mb-1">ชื่ออะไหล่ *</label><input type="text" name="part_name" class="form-control form-control-sm" required></div>
+              <div class="col-6"><label class="form-label mb-1">จำนวนเริ่มต้น *</label><input type="number" name="stock_qty" value="10" min="0" class="form-control form-control-sm" required></div>
+              <div class="col-6"><label class="form-label mb-1">จุดแจ้งเตือนสต็อกต่ำ</label><input type="number" name="min_qty" value="3" min="0" class="form-control form-control-sm"></div>
+              <div class="col-6"><label class="form-label mb-1">ราคาทุน *</label><input type="number" name="cost_price" value="300" min="0" class="form-control form-control-sm" required></div>
+              <div class="col-6"><label class="form-label mb-1">ราคาขาย *</label><input type="number" name="sell_price" value="550" min="0" class="form-control form-control-sm" required></div>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+            <button type="submit" class="btn btn-danger btn-sm fw-bold">💾 บันทึกอะไหล่</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>`;
+}
+
+function adjustPartStock(pid, delta) {
+  const p = DB.parts.find(x => x.id === pid);
+  if (!p) return;
+  const nextQty = Math.max(0, p.stock_qty + delta);
+  const diff = nextQty - p.stock_qty;
+  p.stock_qty = nextQty;
+  saveDB();
+  toast(`ปรับสต็อก "${p.part_name}" ${diff >= 0 ? '+' + diff : diff} ชิ้น (คงเหลือ ${p.stock_qty} ชิ้น)`, 'ok');
+  render();
+}
+
+function deletePart(pid) {
+  const idx = DB.parts.findIndex(x => x.id === pid);
+  if (idx === -1) return;
+  const removed = DB.parts[idx];
+  DB.parts.splice(idx, 1);
+  saveDB();
+  toast(`ลบอะไหล่ "${removed.part_name}" ออกจากคลังแล้ว`);
+  render();
+}
+
+function handleAddPart(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  DB.parts.push({
+    id: Date.now(),
+    part_code: fd.get('part_code').trim().toUpperCase(),
+    part_name: fd.get('part_name').trim(),
+    category: fd.get('category').trim(),
+    stock_qty: Number(fd.get('stock_qty')),
+    min_qty: Number(fd.get('min_qty')),
+    cost_price: Number(fd.get('cost_price')),
+    sell_price: Number(fd.get('sell_price'))
+  });
+  saveDB();
+  bootstrap.Modal.getInstance(document.getElementById('addPartModal'))?.hide();
+  toast('เพิ่มอะไหล่ใหม่เข้าสต็อกเรียบร้อยแล้ว', 'ok');
+  render();
+}
+
+// -------------------- 4.9 หน้าสรุปรายรับ (reports.php) --------------------
+function renderReports() {
+  const period = SESSION.report_period || 'daily';
+  const rDate = SESSION.report_date || '2026-12-11';
+  const monthPrefix = rDate.slice(0, 7);
+  const yearPrefix = rDate.slice(0, 4);
+
+  const filteredJobs = DB.closed_jobs.filter(j => {
+    const d = j.closed_at.slice(0, 10);
+    if (period === 'daily') return d === rDate;
+    if (period === 'monthly') return d.startsWith(monthPrefix);
+    return d.startsWith(yearPrefix);
+  });
+
+  const closedIncome = filteredJobs.reduce((s, j) => s + j.total_income, 0);
+  const closedCost = filteredJobs.reduce((s, j) => s + j.total_cost, 0);
+  const closedProfit = filteredJobs.reduce((s, j) => s + j.total_profit, 0);
+
+  return `
+  <div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <h4 class="fw-bold mb-0" style="color:var(--white)">📅 สรุปรถเข้า-ออก และยอดขาย (Admin)</h4>
+      <div class="d-flex gap-2 align-items-center flex-wrap">
+        <div class="btn-group btn-group-sm">
+          <button type="button" class="btn ${period==='daily'?'btn-danger':'btn-outline-secondary'}" onclick="SESSION.report_period='daily'; render();">รายวัน</button>
+          <button type="button" class="btn ${period==='monthly'?'btn-danger':'btn-outline-secondary'}" onclick="SESSION.report_period='monthly'; render();">รายเดือน</button>
+          <button type="button" class="btn ${period==='yearly'?'btn-danger':'btn-outline-secondary'}" onclick="SESSION.report_period='yearly'; render();">รายปี</button>
+        </div>
+        <input type="date" class="form-control form-control-sm font-monospace" style="width:auto;"
+               value="${esc(rDate)}" onchange="SESSION.report_date=this.value || '2026-12-11'; render();">
+        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="SESSION.report_period='yearly'; render();">ดูทั้งหมด</button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4 text-center stagger">
+      <div class="col-6 col-md-3"><div class="stat-card stat-revenue"><h6>รถเข้า (${period==='daily'?'วันที่เลือก':(period==='monthly'?'เดือนนี้':'ปีนี้')})</h6><h3>🚗 ${DB.vehicles.length + filteredJobs.length}</h3></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card stat-cost"><h6>รถออก/ปิดงานแล้ว</h6><h3>✅ ${filteredJobs.length}</h3></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card stat-cost"><h6>รายรับปิดงานรวม</h6><h3>฿${fmtMoney(closedIncome)}</h3></div></div>
+      <div class="col-6 col-md-3"><div class="stat-card stat-profit"><h6>กำไรสุทธิรวม</h6><h3>฿${fmtMoney(closedProfit)}</h3></div></div>
+    </div>
+
+    <div class="card no-hover p-3 fade-up">
+      <h5 class="fw-bold mb-3" style="color:var(--white)">📊 รายละเอียดสรุป (${period==='daily'?'รายวัน: '+esc(rDate):(period==='monthly'?'รายเดือน: '+esc(monthPrefix):'รายปี: '+esc(yearPrefix))})</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle small">
+          <thead>
+            <tr>
+              <th>วันที่</th>
+              <th>ทะเบียน</th>
+              <th>ลูกค้า</th>
+              <th class="text-end">รถออก (คัน)</th>
+              <th class="text-end">รายรับ</th>
+              <th class="text-end">ต้นทุน</th>
+              <th class="text-end">กำไร</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filteredJobs.length === 0 ? `
+              <tr><td colspan="7" class="text-center text-muted py-4">ไม่พบงานปิดบิลในช่วงวันที่เลือก — ลองเปลี่ยนเป็น "รายเดือน" หรือ "รายปี" หรือเลือกวันที่ 2026-12-08</td></tr>
+            ` : ''}
+            ${filteredJobs.map(j => `
+              <tr>
+                <td class="fw-bold font-monospace">${esc(j.closed_at.slice(0,10))}</td>
+                <td class="font-monospace">${esc(j.plate)}</td>
+                <td>${esc(j.customer_name)}</td>
+                <td class="text-end font-monospace">✅ 1</td>
+                <td class="text-end font-monospace text-danger fw-bold">฿${fmtMoney(j.total_income)}</td>
+                <td class="text-end font-monospace text-muted">฿${fmtMoney(j.total_cost)}</td>
+                <td class="text-end font-monospace fw-bold" style="color:var(--red-glow)">฿${fmtMoney(j.total_profit)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+          <tfoot>
+            <tr class="total-row fw-bold">
+              <td colspan="3" class="text-end">รวมตามช่วงที่เลือก</td>
+              <td class="text-end">✅ ${filteredJobs.length}</td>
+              <td class="text-end text-danger">฿${fmtMoney(closedIncome)}</td>
+              <td class="text-end text-muted">฿${fmtMoney(closedCost)}</td>
+              <td class="text-end" style="color:var(--red-glow)">฿${fmtMoney(closedProfit)}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>`;
+}
+
+// -------------------- 4.10 หน้าจัดการพนักงาน (staff_manage.php) --------------------
+function renderStaffManage() {
+  const adminCount = DB.staff.filter(s => s.role === 'admin' && s.is_active).length;
+  return `
+  <div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div>
+        <h4 class="fw-bold mb-0" style="color:var(--white)">👥 จัดการทีมงานและบัญชีพนักงาน</h4>
+        <p class="text-muted small mb-0">เลขบัตรประชาชนถูกปิดบังเป็น *********1234 และบันทึก Audit Log ทุกครั้งที่กดดู</p>
+      </div>
+      <button type="button" class="btn btn-danger btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#addStaffModal">➕ เพิ่มพนักงานใหม่</button>
+    </div>
+
+    <div class="row g-3 mb-4 stagger">
+      ${DB.staff.map(s => {
+        const revealed = SESSION.revealed_ids[s.user_id];
+        const isLastAdmin = s.role === 'admin' && adminCount <= 1;
+        return `
+        <div class="col-12 col-md-4">
+          <div class="card staff-card p-3 h-100">
+            <div class="staff-avatar-empty">${esc(s.name.charAt(0))}</div>
+            <div class="fw-bold" style="color:var(--white)">${esc(s.name)}</div>
+            <div class="my-1"><span class="${s.role==='admin'?'pill-role-admin':'pill-role-staff'}">${esc(s.role.toUpperCase())}</span></div>
+            <div class="small text-muted mb-2">
+              👤 Username: <span class="font-monospace text-white">${esc(s.username)}</span><br>
+              📞 ${esc(s.phone)}<br>
+              🪪 <span class="font-monospace">${revealed ? esc(s.id_card) : esc(maskIdCard(s.id_card))}</span>
+              ${!revealed ? `<button type="button" class="btn btn-link btn-sm p-0 ms-1" style="font-size:.75rem;" onclick="revealIdCard(${s.user_id})">แสดง</button>` : ''}
+              <br><span class="${s.is_active?'text-success':'text-danger'}">${s.is_active?'● Active':'● Inactive'}</span>
+            </div>
+            <div class="d-flex justify-content-center gap-2 mt-auto pt-2 border-top" style="border-color:var(--line)!important;">
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="openEditStaffModal(${s.user_id})">✏️ แก้ไข</button>
+              <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" ${isLastAdmin?'disabled title="ต้องมี Admin อย่างน้อย 1 คน"':''} onclick="deleteStaff(${s.user_id})">🗑️ ลบ</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <!-- Audit Log -->
+    <div class="card no-hover p-3">
+      <h6 class="fw-bold mb-2" style="color:var(--white)">📜 บันทึกการตรวจสอบ (Audit Log ล่าสุด)</h6>
+      <div class="table-responsive">
+        <table class="table table-sm small mb-0">
+          <thead><tr><th>เวลา</th><th>ผู้ดำเนินการ</th><th>กิจกรรม</th></tr></thead>
+          <tbody>
+            ${DB.audit_logs.slice(0, 10).map(l => `
+              <tr>
+                <td class="font-monospace text-muted text-nowrap">${esc(l.time)}</td>
+                <td>${esc(l.user)}</td>
+                <td>${esc(l.action)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: เพิ่มพนักงานใหม่ -->
+  <div class="modal fade" id="addStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form onsubmit="handleAddStaff(event)">
+          <div class="modal-header py-2"><h6 class="modal-title fw-bold">➕ เพิ่มบัญชีพนักงานใหม่</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body small">
+            <div class="mb-2"><label class="form-label mb-1">ชื่อ-นามสกุล *</label><input type="text" name="name" class="form-control form-control-sm" required></div>
+            <div class="row g-2 mb-2">
+              <div class="col-6"><label class="form-label mb-1">Username *</label><input type="text" name="username" class="form-control form-control-sm font-monospace" required></div>
+              <div class="col-6"><label class="form-label mb-1">สิทธิ์ *</label>
+                <select name="role" class="form-select form-select-sm"><option value="staff">staff</option><option value="admin">admin</option></select>
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6"><label class="form-label mb-1">เบอร์โทรศัพท์</label><input type="text" name="phone" class="form-control form-control-sm" placeholder="08x-xxx-xxxx"></div>
+              <div class="col-6"><label class="form-label mb-1">เลขบัตรประชาชน (13 หลัก)</label>
+                <input type="text" name="id_card" id="addStaffIdCard" class="form-control form-control-sm font-monospace" maxlength="13" placeholder="1100800948271">
+                <div id="addStaffIdErr" class="field-error d-none">เลขบัตรประชาชน 13 หลักไม่ถูกต้องตาม Checksum</div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+            <button type="submit" class="btn btn-danger btn-sm fw-bold">💾 บันทึกพนักงาน</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: แก้ไขพนักงาน -->
+  <div class="modal fade" id="editStaffModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form onsubmit="handleEditStaff(event)">
+          <div class="modal-header py-2"><h6 class="modal-title fw-bold">✏️ แก้ไขข้อมูลพนักงาน</h6><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body small">
+            <input type="hidden" name="user_id" id="editStaffId">
+            <div class="mb-2"><label class="form-label mb-1">ชื่อ-นามสกุล *</label><input type="text" name="name" id="editStaffName" class="form-control form-control-sm" required></div>
+            <div class="row g-2 mb-2">
+              <div class="col-6"><label class="form-label mb-1">สิทธิ์ *</label>
+                <select name="role" id="editStaffRole" class="form-select form-select-sm"><option value="staff">staff</option><option value="admin">admin</option></select>
+              </div>
+              <div class="col-6"><label class="form-label mb-1">เบอร์โทรศัพท์</label><input type="text" name="phone" id="editStaffPhone" class="form-control form-control-sm"></div>
+            </div>
+            <div class="mb-2"><label class="form-label mb-1">เลขบัตรประชาชน (13 หลัก)</label>
+              <input type="text" name="id_card" id="editStaffIdCard" class="form-control form-control-sm font-monospace" maxlength="13">
+              <div id="editStaffIdErr" class="field-error d-none">เลขบัตรประชาชน 13 หลักไม่ถูกต้องตาม Checksum</div>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">ยกเลิก</button>
+            <button type="submit" class="btn btn-danger btn-sm fw-bold">💾 บันทึกการแก้ไข</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleAddStaff(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const idCard = fd.get('id_card').trim();
+  const errEl = document.getElementById('addStaffIdErr');
+  const inpEl = document.getElementById('addStaffIdCard');
+  if (idCard && !isValidThaiId(idCard)) {
+    inpEl.classList.add('is-invalid');
+    errEl.classList.remove('d-none');
+    return;
+  }
+  inpEl.classList.remove('is-invalid');
+  errEl.classList.add('d-none');
+
+  const newStaff = {
+    user_id: Date.now(),
+    username: fd.get('username').trim(),
+    name: fd.get('name').trim(),
+    role: fd.get('role'),
+    phone: fd.get('phone').trim() || '-',
+    id_card: idCard || '1100800948271',
+    address: '',
+    is_active: 1
+  };
+  DB.staff.push(newStaff);
+  DB.audit_logs.unshift({ time: nowStr(), user: SESSION.user_name, action: `เพิ่มบัญชีพนักงาน "${newStaff.name}" (${newStaff.role})` });
+  saveDB();
+  bootstrap.Modal.getInstance(document.getElementById('addStaffModal'))?.hide();
+  toast('เพิ่มบัญชีพนักงานใหม่เรียบร้อยแล้ว', 'ok');
+  render();
+}
+
+function openEditStaffModal(uid) {
+  const s = DB.staff.find(x => x.user_id === uid);
+  if (!s) return;
+  document.getElementById('editStaffId').value = s.user_id;
+  document.getElementById('editStaffName').value = s.name;
+  document.getElementById('editStaffRole').value = s.role;
+  document.getElementById('editStaffPhone').value = s.phone;
+  document.getElementById('editStaffIdCard').value = s.id_card;
+  document.getElementById('editStaffIdCard').classList.remove('is-invalid');
+  document.getElementById('editStaffIdErr').classList.add('d-none');
+  new bootstrap.Modal(document.getElementById('editStaffModal')).show();
+}
+
+function handleEditStaff(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const uid = Number(fd.get('user_id'));
+  const s = DB.staff.find(x => x.user_id === uid);
+  if (!s) return;
+  const idCard = fd.get('id_card').trim();
+  const errEl = document.getElementById('editStaffIdErr');
+  const inpEl = document.getElementById('editStaffIdCard');
+  if (idCard && !isValidThaiId(idCard)) {
+    inpEl.classList.add('is-invalid');
+    errEl.classList.remove('d-none');
+    return;
+  }
+  const nextRole = fd.get('role');
+  const otherAdmins = DB.staff.filter(x => x.user_id !== uid && x.role === 'admin' && x.is_active).length;
+  if (s.role === 'admin' && nextRole !== 'admin' && otherAdmins === 0) {
+    toast('ไม่สามารถลดสิทธิ์ Admin คนสุดท้ายของระบบได้');
+    return;
+  }
+  s.name = fd.get('name').trim();
+  s.role = nextRole;
+  s.phone = fd.get('phone').trim();
+  s.id_card = idCard || s.id_card;
+  DB.audit_logs.unshift({ time: nowStr(), user: SESSION.user_name, action: `แก้ไขข้อมูลพนักงาน "${s.name}"` });
+  saveDB();
+  bootstrap.Modal.getInstance(document.getElementById('editStaffModal'))?.hide();
+  toast('บันทึกการแก้ไขข้อมูลพนักงานเรียบร้อยแล้ว', 'ok');
+  render();
+}
+
+function deleteStaff(uid) {
+  const s = DB.staff.find(x => x.user_id === uid);
+  if (!s) return;
+  const otherAdmins = DB.staff.filter(x => x.user_id !== uid && x.role === 'admin' && x.is_active).length;
+  if (s.role === 'admin' && otherAdmins === 0) {
+    toast('ไม่สามารถลบ Admin คนสุดท้ายของระบบได้');
+    return;
+  }
+  DB.staff = DB.staff.filter(x => x.user_id !== uid);
+  DB.audit_logs.unshift({ time: nowStr(), user: SESSION.user_name, action: `ลบบัญชีพนักงาน "${s.name}"` });
+  saveDB();
+  toast(`ลบบัญชีพนักงาน "${s.name}" เรียบร้อยแล้ว`);
+  render();
+}
+
+function revealIdCard(uid) {
+  const s = DB.staff.find(x => x.user_id === uid);
+  if (!s) return;
+  SESSION.revealed_ids[uid] = true;
+  DB.audit_logs.unshift({ time: nowStr(), user: SESSION.user_name, action: `ดูเลขบัตรประชาชนเต็มของ "${s.name}"` });
+  saveDB();
+  toast('บันทึกการเข้าดูเลขบัตรประชาชนลง Audit Log แล้ว');
+  render();
+}
+
+// -------------------- 4.11 หน้าตั้งค่าร้าน (settings.php) --------------------
+function renderSettings() {
+  const s = DB.settings;
+  return `
+  <div class="container my-4" style="max-width:820px;">
+    <h4 class="fw-bold mb-1" style="color:var(--white)">⚙️ ข้อมูลร้านและหัวบิล</h4>
+    <p class="text-muted small mb-3">ข้อมูลนี้แสดงบนหัวใบเสร็จ/ใบแจ้งหนี้ A4 ทุกใบ แก้ที่เดียวมีผลทุกบิลทันที</p>
+
+    <div class="card no-hover p-4 fade-up">
+      <form onsubmit="handleSaveSettings(event)">
+        <div class="row g-3">
+          <div class="col-12 col-md-6">
+            <label class="form-label mb-1 small">ชื่อร้าน *</label>
+            <input type="text" name="shop_name" class="form-control" value="${esc(s.shop_name)}" required>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label mb-1 small">เบอร์โทรศัพท์</label>
+            <input type="text" name="shop_phone" class="form-control" value="${esc(s.shop_phone)}">
+          </div>
+          <div class="col-12">
+            <label class="form-label mb-1 small">คำอธิบายใต้ชื่อร้าน (บริการ)</label>
+            <input type="text" name="shop_tagline" class="form-control" value="${esc(s.shop_tagline)}">
+          </div>
+          <div class="col-12">
+            <label class="form-label mb-1 small">ที่อยู่ร้าน</label>
+            <input type="text" name="shop_address" class="form-control" value="${esc(s.shop_address)}">
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label mb-1 small">เลขประจำตัวผู้เสียภาษี (13 หลัก)</label>
+            <input type="text" name="shop_tax_id" class="form-control font-monospace" maxlength="13" value="${esc(s.shop_tax_id)}">
+          </div>
+          <div class="col-12">
+            <label class="form-label mb-1 small">หมายเหตุท้ายบิล</label>
+            <input type="text" name="bill_note" class="form-control" value="${esc(s.bill_note)}">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-danger fw-bold mt-3">💾 บันทึกข้อมูลร้าน</button>
+      </form>
+    </div>
+  </div>`;
+}
+
+function handleSaveSettings(e) {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  DB.settings.shop_name = fd.get('shop_name').trim();
+  DB.settings.shop_phone = fd.get('shop_phone').trim();
+  DB.settings.shop_tagline = fd.get('shop_tagline').trim();
+  DB.settings.shop_address = fd.get('shop_address').trim();
+  DB.settings.shop_tax_id = fd.get('shop_tax_id').trim();
+  DB.settings.bill_note = fd.get('bill_note').trim();
+  DB.audit_logs.unshift({ time: nowStr(), user: SESSION.user_name, action: 'แก้ไขข้อมูลร้านและหัวบิล' });
+  saveDB();
+  toast('บันทึกข้อมูลร้านเรียบร้อยแล้ว — มีผลกับใบเสร็จทุกใบทันที', 'ok');
+  render();
+}
+
+// -------------------- 4.12 หน้าทีมผู้จัดทำ (team.php) --------------------
+function renderTeam() {
+  const isLogged = SESSION.role === 'admin' || SESSION.role === 'staff';
+  const categories = ['ทั้งหมด', ...new Set(DB.team_members.map(m => m.category))];
+  const activeCat = SESSION.team_cat || 'ทั้งหมด';
+  const list = activeCat === 'ทั้งหมด'
+    ? DB.team_members
+    : DB.team_members.filter(m => m.category === activeCat);
+
+  return `
+  ${!isLogged ? `
+    <nav class="navbar navbar-dark bg-dark shadow-sm">
+      <div class="container">
+        <a class="navbar-brand fw-bold" onclick="navigate('login')">🔧 ${esc(DB.settings.shop_name)} Management</a>
+        <button type="button" onclick="navigate('login')" class="btn btn-outline-light btn-sm">⬅ กลับหน้าแรก</button>
+      </div>
+    </nav>` : ''}
+
+  <div class="container my-5">
+    <div class="text-center mb-4 fade-up">
+      <h2 class="fw-bold" style="color:var(--white)">👥 ทีมงาน<span style="color:var(--red-500)">ผู้จัดทำ</span></h2>
+      <p class="text-muted">ระบบจัดการอู่ซ่อมรถ "${esc(DB.settings.shop_name)}"</p>
+      <div class="d-flex justify-content-center flex-wrap gap-2 mt-3">
+        ${categories.map(c => `
+          <button type="button" class="btn btn-sm ${activeCat===c?'btn-danger':'btn-outline-secondary'}"
+                  onclick="SESSION.team_cat='${esc(c)}'; render();">${esc(c)}</button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="row g-4 stagger">
+      ${list.map(m => `
+        <div class="col-12 col-md-6 col-lg-3">
+          <div class="card p-4 team-card h-100">
+            <div class="team-photo-fallback">${esc(m.name.replace(/^(นาย|นางสาว|นาง|ช่าง)\s*/,'').charAt(0))}</div>
+            <div class="fw-bold fs-6" style="color:var(--white)">${esc(m.name)}</div>
+            <div class="role mt-1">${esc(m.role)}</div>
+            <div class="mt-2"><span class="pill pill-done">${esc(m.category)}</span></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  </div>`;
+}
+
+/* ============================================================================
+   5. ตัวเรนเดอร์หลัก & View Toggle (มือถือ / คอมพิวเตอร์)
+   ============================================================================ */
+function render() {
+  updateNavbar();
+  const root = document.getElementById('appRoot');
+  switch (SESSION.page) {
+    case 'customer_portal': root.innerHTML = renderCustomerPortal(); break;
+    case 'vehicles':        root.innerHTML = renderVehicles(); break;
+    case 'vehicle_detail':  root.innerHTML = renderVehicleDetail(); break;
+    case 'invoice':         root.innerHTML = renderInvoice(); break;
+    case 'repair_history':  root.innerHTML = renderRepairHistory(); break;
+    case 'payments':        root.innerHTML = renderPayments(); break;
+    case 'parts_stock':     root.innerHTML = renderPartsStock(); break;
+    case 'reports':         root.innerHTML = renderReports(); break;
+    case 'staff_manage':    root.innerHTML = renderStaffManage(); break;
+    case 'settings':        root.innerHTML = renderSettings(); break;
+    case 'team':            root.innerHTML = renderTeam(); break;
+    default:                root.innerHTML = renderLogin();
+  }
+}
+
+(function initViewToggle() {
+  const body = document.body;
+  const btnMobile = document.getElementById('btnViewMobile');
+  const btnDesktop = document.getElementById('btnViewDesktop');
+
+  function applyMode(mode) {
+    body.classList.remove('force-mobile', 'force-desktop');
+    if (mode === 'mobile') {
+      body.classList.add('force-mobile');
+    } else {
+      body.classList.add('force-desktop');
+    }
+    btnMobile.classList.toggle('active', mode === 'mobile');
+    btnDesktop.classList.toggle('active', mode === 'desktop');
+    try { localStorage.setItem('ac_view_mode', mode); } catch (e) {}
+  }
+
+  let saved = 'desktop';
+  try {
+    saved = localStorage.getItem('ac_view_mode') || (window.innerWidth < 768 ? 'mobile' : 'desktop');
+  } catch (e) {
+    saved = window.innerWidth < 768 ? 'mobile' : 'desktop';
+  }
+  applyMode(saved);
+
+  btnMobile.addEventListener('click', () => applyMode('mobile'));
+  btnDesktop.addEventListener('click', () => applyMode('desktop'));
+})();
+
+render();
+</script>
+</body>
+</html>
